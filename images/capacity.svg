@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">加急订单产能测算</title>
+  <desc id="desc">示例数据。12 月 20 日需交付 180 万颗，厂内可用产能为 120 万颗，缺口 60 万颗。按每颗 0.60 元测算，建议追加终测外协预算 36 万元。若仅靠厂内产能，60 万颗预计延期 3 天。</desc>
+  <rect width="1200" height="480" fill="#fff"/>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" fill="#122a49" font-size="26">
+    <text x="60" y="65" font-weight="650" font-size="36">加急订单产能测算</text>
+    <text x="1140" y="61" text-anchor="end" fill="#65758c" font-size="23">示例数据</text>
+    <path d="M60 96H1140M60 308H1140" stroke="#dce4ef" stroke-width="2"/>
+    <text x="60" y="153">12 月 20 日交付需求<tspan dx="20" font-size="34" font-weight="650">180 万颗</tspan></text>
+    <text x="1140" y="153" text-anchor="end" fill="#465d7b">厂内产能覆盖 66.7%</text>
+    <path d="M68 184H780V272H68Q60 272 60 264V192Q60 184 68 184Z" fill="#205bca"/>
+    <path d="M780 184H1132Q1140 184 1140 192V264Q1140 272 1132 272H780Z" fill="#ffd593"/>
+    <g text-anchor="middle" font-weight="600" font-size="29">
+      <text x="420" y="238" fill="#fff">厂内可用产能　120 万颗</text>
+      <text x="960" y="238" fill="#683b05">缺口　60 万颗</text>
+    </g>
+    <text x="60" y="369" font-weight="600" font-size="29">建议追加终测外协预算</text>
+    <text x="1140" y="369" text-anchor="end" font-size="29">60 万颗 × 0.60 元/颗 ＝ <tspan fill="#174fae" font-size="36" font-weight="700">36 万元</tspan></text>
+    <text x="60" y="433" fill="#465d7b">若仅靠厂内产能，剩余 60 万颗预计延期 3 天交付。</text>
+  </g>
+</svg>

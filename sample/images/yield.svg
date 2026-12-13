@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380">
+ <title>一次通过率（%）</title>
+ <defs><linearGradient id="area" x2="0" y2="1"><stop offset="0" stop-color="#4d8cff" stop-opacity=".26"/><stop offset="1" stop-color="#4d8cff" stop-opacity=".02"/></linearGradient></defs>
+ <rect width="1200" height="380" fill="#fbfcff"/>
+ <g font-family="Arial,PingFang SC,Microsoft YaHei,sans-serif" fill="#192f51" font-size="23">
+ <text x="36" y="53" font-weight="600" font-size="27">一次通过率（%）</text>
+ <path d="M970 44h47" stroke="#d48e24" stroke-width="3.5" stroke-dasharray="9 6"/>
+ <text x="1030" y="52" fill="#455675">目标 99.20</text>
+ <path d="M122 315H1163" stroke="#dfe6f1" stroke-width="1.5"/><text fill="#647089" x="109" y="322" font-size="21" text-anchor="end">99.05</text>
+ <path d="M122 254H1163" stroke="#dfe6f1" stroke-width="1.5"/><text fill="#647089" x="109" y="261" font-size="21" text-anchor="end">99.15</text>
+ <path d="M122 192H1163" stroke="#dfe6f1" stroke-width="1.5"/><text fill="#647089" x="109" y="199" font-size="21" text-anchor="end">99.25</text>
+ <path d="M122 131H1163" stroke="#dfe6f1" stroke-width="1.5"/><text fill="#647089" x="109" y="138" font-size="21" text-anchor="end">99.35</text>
+ <polygon points="145,315 145,260 335.4,217 525.8,204 716.2,272 906.6,235 1097,149 1097,315" fill="url(#area)"/>
+ <path d="M122 223H1163" stroke="#df9b2b" stroke-width="3" stroke-dasharray="9 6"/>
+ <polyline points="145,260 335.4,217 525.8,204 716.2,272 906.6,235 1097,149" fill="none" stroke="#2964da" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+ <g text-anchor="middle"><circle cx="145" cy="260" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="145" y="358" fill="#516385">W45</text><text x="145" y="298" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#243f66" font-weight="600" font-size="24">99.14</text></g>
+ <g text-anchor="middle"><circle cx="335.4" cy="217" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="335.4" y="358" fill="#516385">W46</text><text x="335.4" y="196" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#243f66" font-weight="600" font-size="24">99.21</text></g>
+ <g text-anchor="middle"><circle cx="525.8" cy="204" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="525.8" y="358" fill="#516385">W47</text><text x="525.8" y="183" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#243f66" font-weight="600" font-size="24">99.23</text></g>
+ <g text-anchor="middle"><circle cx="716.2" cy="272" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="716.2" y="358" fill="#516385">W48</text><text x="716.2" y="251" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#243f66" font-weight="600" font-size="24">99.12</text></g>
+ <g text-anchor="middle"><circle cx="906.6" cy="235" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="906.6" y="358" fill="#516385">W49</text><text x="906.6" y="273" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#243f66" font-weight="600" font-size="24">99.18</text></g>
+ <g text-anchor="middle"><circle cx="1097" cy="149" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="1097" y="358" fill="#516385">W50</text><text x="1097" y="128" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#104ebd" font-weight="600" font-size="24">99.32</text></g>
+ </g>
+</svg>

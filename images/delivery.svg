@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+ <title>出货量（万颗）</title>
+ <defs><linearGradient id="area" x2="0" y2="1"><stop offset="0" stop-color="#4d8cff" stop-opacity=".26"/><stop offset="1" stop-color="#4d8cff" stop-opacity=".02"/></linearGradient></defs>
+ <rect width="800" height="450" fill="#fbfcff"/>
+ <g font-family="Arial,PingFang SC,Microsoft YaHei,sans-serif" fill="#192f51" font-size="23">
+ <text x="36" y="53" font-weight="600" font-size="27">出货量（万颗）</text>
+ <path d="M570 44h47" stroke="#d48e24" stroke-width="3.5" stroke-dasharray="9 6"/>
+ <text x="630" y="52" fill="#455675">计划 1,200</text>
+ <path d="M103 385H763" stroke="#dfe6f1" stroke-width="1.5"/><text fill="#647089" x="90" y="392" font-size="21" text-anchor="end">1120</text>
+ <path d="M103 314H763" stroke="#dfe6f1" stroke-width="1.5"/><text fill="#647089" x="90" y="321" font-size="21" text-anchor="end">1160</text>
+ <path d="M103 243H763" stroke="#dfe6f1" stroke-width="1.5"/><text fill="#647089" x="90" y="250" font-size="21" text-anchor="end">1200</text>
+ <path d="M103 171H763" stroke="#dfe6f1" stroke-width="1.5"/><text fill="#647089" x="90" y="178" font-size="21" text-anchor="end">1240</text>
+ <path d="M103 100H763" stroke="#dfe6f1" stroke-width="1.5"/><text fill="#647089" x="90" y="107" font-size="21" text-anchor="end">1280</text>
+ <polygon points="126,385 126,287 245,257 364,214 483,300 602,243 721,157 721,385" fill="url(#area)"/>
+ <path d="M103 243H763" stroke="#df9b2b" stroke-width="3" stroke-dasharray="9 6"/>
+ <polyline points="126,287 245,257 364,214 483,300 602,243 721,157" fill="none" stroke="#2964da" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+ <g text-anchor="middle"><circle cx="126" cy="287" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="126" y="428" fill="#516385">W45</text><text x="126" y="325" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#243f66" font-weight="600" font-size="24">1175</text></g>
+ <g text-anchor="middle"><circle cx="245" cy="257" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="245" y="428" fill="#516385">W46</text><text x="245" y="295" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#243f66" font-weight="600" font-size="24">1192</text></g>
+ <g text-anchor="middle"><circle cx="364" cy="214" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="364" y="428" fill="#516385">W47</text><text x="364" y="193" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#243f66" font-weight="600" font-size="24">1216</text></g>
+ <g text-anchor="middle"><circle cx="483" cy="300" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="483" y="428" fill="#516385">W48</text><text x="483" y="279" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#243f66" font-weight="600" font-size="24">1168</text></g>
+ <g text-anchor="middle"><circle cx="602" cy="243" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="602" y="428" fill="#516385">W49</text><text x="602" y="222" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#243f66" font-weight="600" font-size="24">1200</text></g>
+ <g text-anchor="middle"><circle cx="721" cy="157" r="8" fill="white" stroke="#2964da" stroke-width="5"/><text x="721" y="428" fill="#516385">W50</text><text x="721" y="136" stroke="#fbfcff" stroke-width="5" paint-order="stroke" fill="#104ebd" font-weight="600" font-size="24">1248</text></g>
+ </g>
+</svg>
