@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 680" width="1440" height="680" role="img" aria-labelledby="title desc">
+  <title id="title">第 48 周 · 2026 年度绩效达成情况</title>
+  <desc id="desc">截至 2026.11.29 的示例数据。累计出货 56,876 万颗，占全年目标的 91.74%，领先时间进度 1.17 个百分点。准时交付率 98.10%，一次通过率 99.24%，均达到目标。单位加工成本 0.826 元/颗，高于目标。</desc>
+  <rect width="1440" height="680" fill="#fff"/>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-variant-numeric="tabular-nums">
+    <text x="60" y="60" font-size="36" fill="#142846" font-weight="700" text-anchor="start">2026 年度绩效达成情况</text>
+    <text x="1195" y="57" font-size="24" fill="#4b607f" font-weight="500" text-anchor="end">第 48 周　截至 2026.11.29</text>
+    <path d="M1222 34V61" stroke="#d0d9e7" stroke-width="2"/>
+    <text x="1380" y="57" font-size="24" fill="#4b607f" font-weight="500" text-anchor="end">示例数据</text>
+    <rect x="48" y="94" width="1344" height="212" rx="12" fill="#f1f5fc"/>
+    <text x="88" y="138" font-size="24" fill="#4b607f" font-weight="500" text-anchor="start">累计出货量</text>
+    <text x="88" y="191" font-size="38" fill="#142846" font-weight="700" text-anchor="start">56,876 万颗</text>
+    <text x="442" y="138" font-size="24" fill="#4b607f" font-weight="500" text-anchor="start">全年出货目标</text>
+    <text x="442" y="191" font-size="38" fill="#142846" font-weight="700" text-anchor="start">62,000 万颗</text>
+    <text x="805" y="138" font-size="24" fill="#4b607f" font-weight="500" text-anchor="start">目标完成率</text>
+    <text x="805" y="191" font-size="41" fill="#1952ca" font-weight="700" text-anchor="start">91.74%</text>
+    <text x="1111" y="138" font-size="24" fill="#4b607f" font-weight="500" text-anchor="start">较时间进度</text>
+    <text x="1111" y="188" font-size="28" fill="#087761" font-weight="600" text-anchor="start">领先 1.17 个百分点</text>
+    <rect x="88" y="219" width="1264" height="21" rx="6" fill="#c4ceef"/>
+    <rect x="88" y="219" width="1159.54" height="21" rx="6" fill="#265ad7"/>
+    <path d="M1232.75 209V250" stroke="#fff" stroke-width="9"/>
+    <path d="M1232.75 209V250" stroke="#1b2c4c" stroke-width="4"/>
+    <text x="88" y="279" font-size="24" fill="#4b607f" font-weight="500" text-anchor="start">距全年目标还差 5,124 万颗</text>
+    <text x="1352" y="279" font-size="24" fill="#4b607f" font-weight="500" text-anchor="end">时间进度　48 / 53 周　90.57%</text>
+    <text x="60" y="357" font-size="23" fill="#4b607f" font-weight="550" text-anchor="start">考核指标</text>
+    <text x="478" y="357" font-size="23" fill="#4b607f" font-weight="550" text-anchor="end">年度目标</text>
+    <text x="771" y="357" font-size="23" fill="#4b607f" font-weight="550" text-anchor="end">年初至今实际</text>
+    <text x="1108" y="357" font-size="23" fill="#4b607f" font-weight="550" text-anchor="end">较目标差异</text>
+    <text x="1310" y="357" font-size="23" fill="#4b607f" font-weight="550" text-anchor="middle">进度判断</text>
+    <path d="M60 376H1380" stroke="#c8d4e6" stroke-width="2"/>
+    <g>
+      <text x="60" y="421" font-size="27" fill="#142846" font-weight="600" text-anchor="start">准时交付率</text>
+      <text x="478" y="421" font-size="27" fill="#4b607f" font-weight="500" text-anchor="end">≥ 98.00%</text>
+      <text x="771" y="421" font-size="29" fill="#142846" font-weight="700" text-anchor="end">98.10%</text>
+      <text x="1108" y="421" font-size="26" fill="#087761" font-weight="500" text-anchor="end">高于 0.10 个百分点</text>
+      <circle cx="1269" cy="412" r="6" fill="#087761"/>
+      <text x="1319" y="421" font-size="26" fill="#087761" font-weight="600" text-anchor="middle">达标</text>
+      <path d="M60 447H1380" stroke="#dfe6f0" stroke-width="1.8"/>
+    </g>
+    <g>
+      <text x="60" y="492" font-size="27" fill="#142846" font-weight="600" text-anchor="start">一次通过率</text>
+      <text x="478" y="492" font-size="27" fill="#4b607f" font-weight="500" text-anchor="end">≥ 99.20%</text>
+      <text x="771" y="492" font-size="29" fill="#142846" font-weight="700" text-anchor="end">99.24%</text>
+      <text x="1108" y="492" font-size="26" fill="#087761" font-weight="500" text-anchor="end">高于 0.04 个百分点</text>
+      <circle cx="1269" cy="483" r="6" fill="#087761"/>
+      <text x="1319" y="492" font-size="26" fill="#087761" font-weight="600" text-anchor="middle">达标</text>
+      <path d="M60 518H1380" stroke="#dfe6f0" stroke-width="1.8"/>
+    </g>
+    <g>
+      <text x="60" y="563" font-size="27" fill="#142846" font-weight="600" text-anchor="start">单位加工成本</text>
+      <text x="478" y="563" font-size="27" fill="#4b607f" font-weight="500" text-anchor="end">≤ 0.820 元/颗</text>
+      <text x="771" y="563" font-size="29" fill="#142846" font-weight="700" text-anchor="end">0.826 元/颗</text>
+      <text x="1108" y="563" font-size="26" fill="#a64709" font-weight="500" text-anchor="end">超出 0.006 元/颗</text>
+      <circle cx="1269" cy="554" r="6" fill="#a64709"/>
+      <text x="1319" y="563" font-size="26" fill="#a64709" font-weight="600" text-anchor="middle">超支</text>
+      <path d="M60 589H1380" stroke="#dfe6f0" stroke-width="1.8"/>
+    </g>
+    <text x="60" y="643" font-size="23" fill="#4b607f" font-weight="500" text-anchor="start">出货按全年 53 周匀速测算。表中三项为年初至今各周数据按出货量加权的平均值。</text>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+{
+  "name": "department-weekly",
+  "description": "部门周报看板，支持 JSON 图文周报、历史检索与单期离线导出",
+  "license": "MIT",
+  "repository": "github:materialofair/weekly-report-board",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": "^22.13.0 || >=24.0.0" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "offline": "npm run build && node scripts/offline.mjs",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0"
+  }
+}

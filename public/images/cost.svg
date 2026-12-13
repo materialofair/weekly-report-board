@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">单位加工成本偏差分析</title>
+  <desc id="desc">示例数据。目标每颗 0.82 元，上周 0.84 元，本周 0.86 元。超出目标的 0.04 元中，加班费用占 0.03 元，返测费用占 0.01 元，分别占超支额的 75% 和 25%。</desc>
+  <rect width="1200" height="480" fill="#fff"/>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" fill="#122a49" font-size="26">
+    <text x="60" y="65" font-weight="650" font-size="36">单位加工成本偏差分析</text>
+    <text x="1140" y="61" text-anchor="end" fill="#65758c" font-size="23">示例数据</text>
+    <path d="M60 96H1140M60 308H1140" stroke="#dce4ef" stroke-width="2"/>
+    <text x="60" y="153">本周成本超出目标<tspan dx="20" font-size="34" font-weight="650">0.04 元/颗</tspan></text>
+    <text x="1140" y="153" text-anchor="end" fill="#465d7b">较上周增加 0.02 元/颗</text>
+    <path d="M68 184H870V272H68Q60 272 60 264V192Q60 184 68 184Z" fill="#205bca"/>
+    <path d="M870 184H1132Q1140 184 1140 192V264Q1140 272 1132 272H870Z" fill="#ffd593"/>
+    <g text-anchor="middle" font-weight="600" font-size="29">
+      <text x="465" y="238" fill="#fff">加班费用　0.03 元/颗</text>
+      <text x="1005" y="238" fill="#683b05">返测 0.01 元/颗</text>
+    </g>
+    <text x="60" y="369" font-weight="600" font-size="29">加班费用占超支额的 75%，返测费用占 25%。</text>
+    <g fill="#465d7b">
+      <text x="60" y="433">目标　0.82 元/颗</text>
+      <text x="600" y="433" text-anchor="middle">上周　0.84 元/颗</text>
+      <text x="1140" y="433" text-anchor="end">本周　0.86 元/颗</text>
+    </g>
+  </g>
+</svg>

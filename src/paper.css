@@ -1,0 +1,46 @@
+@page { size: A4 portrait; margin: 10.5mm 14mm }
+.paper { display:none; font:10pt/1.48 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; color:#152746; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.paper * { box-sizing:border-box; margin:0 }
+.paper header, .paper .details { display:flex; justify-content:space-between; align-items:baseline; gap:5px; flex-wrap:wrap }
+.paper header { border-bottom:2pt solid #143d76; color:#143d76; padding-bottom:5pt; font-size:10pt }
+.paper h1 { font:700 19pt/1.4 "PingFang SC", "Microsoft YaHei", sans-serif; margin:7pt 0 4pt; color:#14254b; text-align:center; letter-spacing:.03em }
+.paper .details { font-size:9pt; color:#3b5275; padding:3pt 0 6pt; border-bottom:1px solid #afbed3 }
+.paper h2 { font-size:13pt; line-height:1.4; padding-bottom:3pt; margin:8pt 0 4pt; border-bottom:1px solid #c7d3e5; color:#153976; break-after:avoid }
+.paper-highlight h2 { color:#076949 }
+.paper-lowlight h2 { color:#9f3827 }
+.paper-needhelp h2 { color:#93500c }
+.paper h2 small { font-size:10.5pt; font-weight:550 }
+.paper h3 { margin:6pt 0 2pt; line-height:1.5; font-size:11pt; break-after:avoid }
+.paper p { white-space:pre-wrap; orphans:2; widows:2 }
+.paper-entry, .paper-annual { break-inside:avoid }
+.paper .figures { display:grid; margin:5pt 0; gap:8pt }
+.paper .figures.paired { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.paper figure { min-width:0; break-inside:avoid }
+.paper figure img, .paper-annual img { display:block; max-width:100%; margin:auto; height:auto; object-fit:contain; border:1px solid #dce4ef }
+.paper figcaption { text-align:center; font-size:8.5pt; color:#56667f; line-height:1.5; margin-top:2pt }
+.paper-annual img { width:100%; max-height:237mm; margin-top:8pt }
+@media screen {
+  body.standalone { background:#eef1f6; margin:0 }
+  .standalone .paper { display:block; padding:13mm 15mm; max-width:230mm; margin:20px auto; background:white; box-sizing:border-box; font-size:11.5pt }
+  .standalone .paper-entry { padding-block:5pt }
+  .standalone .paper h2 { margin-top:18pt }
+  .standalone .paper h3 { font-size:13pt }
+  .standalone img { max-height:none }
+}
+@media screen and (max-width:700px) {
+  .standalone .paper { padding:20px 14px; margin:0 }
+  .paper h1 { font-size:16pt }
+  .paper .details { flex-direction:column }
+  .paper .figures.paired { grid-template-columns:1fr }
+}
+@media print {
+  body, html, body:has(dialog[open]) { margin:0 !important; overflow:visible !important; background:#fff !important; height:auto; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .app, dialog, dialog[open], dialog::backdrop { display:none !important; background:transparent !important }
+  .paper { display:block }
+  .paper figure img { max-height:68mm }
+  .paper .paired img { max-height:43mm }
+  .paper-highlight .figures:not(.paired) img, .paper-lowlight .figures:not(.paired) img { max-height:37mm }
+  .paper-lowlight { break-inside:avoid }
+  .paper-needhelp { break-inside:avoid }
+  .paper-annual { margin-top:8pt }
+}

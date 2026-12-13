@@ -1,0 +1,48 @@
+{
+  "title": "封装测试部周报",
+  "date": "2026-12-13",
+  "department": "封装测试部",
+  "author": "陈明远",
+  "sample": true,
+  "highlight": [
+    {
+      "title": "本周出货 1,248 万颗，超计划 4%",
+      "content": [
+        { "type": "text", "text": "两台备用终测设备转入日班，本周比计划多交付 48 万颗，准时交付率从 98.1% 升至 98.6%。" },
+        { "type": "image", "url": "./images/delivery.svg", "caption": "近六周出货量与计划对比" },
+        { "type": "image", "url": "./images/line.webp", "caption": "终测产线（示意图）" }
+      ]
+    },
+    {
+      "title": "一次通过率升至 99.32%",
+      "text": "三条封装线统一首件检查标准后，一次通过率较上周提高 0.14 个百分点。",
+      "images": ["./images/yield.svg"]
+    }
+  ],
+  "lowlight": [
+    {
+      "title": "单位加工成本超目标 0.04 元/颗",
+      "content": [
+        { "type": "text", "text": "本周加工成本为 0.86 元/颗。夜班加班和异常返测分别增加 0.03 元和 0.01 元。" },
+        { "type": "image", "url": "./images/cost.svg", "caption": "单位加工成本偏差分析" },
+        { "type": "text", "text": "赵宇将于 12 月 18 日前把三个常规批次调至日班，复核返测工时。" }
+      ]
+    },
+    {
+      "title": "两批产品复验排期晚于客户交期",
+      "text": "共 16 万颗产品等待独立设备复验。现有设备最早 12 月 19 日可用，客户交期为 12 月 18 日。"
+    }
+  ],
+  "needhelp": [
+    {
+      "title": "请于 12 月 15 日前批准追加终测外协预算 36 万元",
+      "text": "加急订单中有 60 万颗超出内部产能。按每颗 0.60 元委托外协，可保住 12 月 20 日交期。若全部由内部完成，预计延迟 3 天。",
+      "images": ["./images/capacity.svg"]
+    },
+    {
+      "title": "请协调质量中心调拨 8 小时复验机时",
+      "text": "请于 12 月 14 日前确认 12 月 16 日的设备时段。林岚将在 12 月 17 日前完成两批复验。"
+    }
+  ],
+  "annualPerformance": "./images/performance-W50.svg"
+}

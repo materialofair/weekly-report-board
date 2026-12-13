@@ -1,0 +1,17 @@
+node_modules/
+dist/
+output/
+.playwright-cli/
+.omx/
+.DS_Store
+.env
+.env.*
+.npmrc
+*.log
+
+# Local reports, exports and distribution packages
+/private/
+/*.zip
+/*.pdf
+/*.html
+!/index.html
