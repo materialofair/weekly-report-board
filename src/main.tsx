@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CloudOff, Download, FileJson, FileSearch, FolderClock, LayoutDashboard, Search, Upload, X } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CloudOff, Download, FileJson, FileSearch, FolderClock, LayoutDashboard, Search, Sparkles, Upload, X } from 'lucide-react'
 import { localDay, parseReports, searchReports, weekNumber, weekStart, type Report } from './model'
 import { assetUrl } from './assets'
 import { full, issue, keyOf, period, selection } from './weekly'
@@ -8,9 +8,11 @@ import { Archive, Board } from './Board'
 import { Lightbox, type Preview } from './Media'
 import { ImportDialog } from './Dialogs'
 import { ExportDialog, Paper } from './Paper'
+import { Insights } from './InsightsPage'
 import './style.css'
+import './insights.css'
 
-type Dataset = { rows: Report[], name: string }
+type Dataset = { rows: Report[], name: string, version: number }
 type Popup = 'import' | 'export' | Preview | null
 
 function Heading({ report, reports, today }: { report: Report, reports: Report[], today: string }) {
@@ -56,10 +58,12 @@ function App() {
   const [popup, setPopup] = useState<Popup>(null)
   const [query, setQuery] = useState('')
   const search = useRef<HTMLInputElement>(null)
+  const revision = useRef(0)
   const source = file || data
   const reports = source?.rows || []
   const archive = hash === '#history'
-  const report = archive ? undefined : selection(hash, reports, today)
+  const insights = hash === '#insights'
+  const report = archive || insights ? undefined : selection(hash, reports, today)
   const week = /^第?\s*(\d{1,2})\s*周$/.exec(query.trim())
   const results = week ? reports.filter(row => weekNumber(row.date) === Number(week[1])) : searchReports(reports, query)
   const close = () => setPopup(null)
@@ -73,7 +77,7 @@ function App() {
         return response.json()
       })
       .then(value => {
-        if (!controller.signal.aborted) setData({ rows: parseReports(value), name: 'reports.json' })
+        if (!controller.signal.aborted) setData({ rows: parseReports(value), name: 'reports.json', version: ++revision.current })
       })
       .catch(err => {
         if (!controller.signal.aborted) setError(err instanceof SyntaxError ? 'reports.json 格式有误，请检查文件。' : err.message)
@@ -104,16 +108,16 @@ function App() {
   }, [])
 
   useEffect(() => {
-    document.title = report ? report.title + ' · ' + report.date : archive ? '历史周报' : '经营周报'
+    document.title = report ? report.title + ' · ' + report.date : archive ? '历史周报' : insights ? 'AI 趋势分析' : '经营周报'
     window.scrollTo(0, 0)
     if (archive) search.current?.focus({ preventScroll: true })
-  }, [hash, report, archive, source])
+  }, [hash, report, archive, insights, source])
 
   function load(name: string, rows: Report[]) {
-    setFile({ name, rows })
+    setFile({ name, rows, version: ++revision.current })
     setQuery('')
     close()
-    location.hash = '#board'
+    if (!insights) location.hash = '#board'
   }
 
   return <>
@@ -122,8 +126,9 @@ function App() {
         <div className="wrap header-inner">
           <a className="brand" href="#board"><img src={assetUrl('./mark.svg')} alt="" />周报中心</a>
           <nav aria-label="主导航">
-            <a className={!archive ? 'active' : ''} href="#board"><LayoutDashboard />周报看板</a>
+            <a className={!archive && !insights ? 'active' : ''} href="#board"><LayoutDashboard />周报看板</a>
             <a className={archive ? 'active' : ''} href="#history" onClick={() => setQuery('')}><FolderClock />历史周报</a>
+            <a className={insights ? 'active' : ''} href="#insights"><Sparkles />AI 趋势分析</a>
           </nav>
           <div className="actions">
             <button className="search-link" aria-label="搜索周报" title="搜索全部周报 (⌘ / Ctrl K)" onClick={() => { location.hash = '#history'; search.current?.focus() }}><Search /></button>
@@ -134,11 +139,12 @@ function App() {
       </header>
       <main className="wrap">
         {file && <div className="file-bar"><FileJson size={17} /><span>正在预览 {file.name} · 共 {reports.length} 期 · 刷新后恢复原数据</span>
-          <button onClick={() => { setFile(undefined); setQuery(''); location.hash = '#board' }}>退出预览</button>
+          <button onClick={() => { setFile(undefined); setQuery(''); if (!insights) location.hash = '#board' }}>退出预览</button>
         </div>}
         {!file && error ? <div className="surface empty" role="alert">
           <CloudOff /><h2>周报加载失败</h2><p>{error}</p><button className="primary" onClick={() => setRetry(retry + 1)}>重新加载</button>
-        </div> : !source ? <div className="loading" aria-label="正在加载周报" /> : archive ? <>
+        </div> : !source ? <div className="loading" aria-label="正在加载周报" /> : insights ?
+          <Insights key={source.version} reports={reports} imported={!!file} preview={setPopup} /> : archive ? <>
           <div className="history-heading">
             <div><h1>历史周报</h1><span>共 {reports.length} 期</span></div>
             <label className="query"><Search size={18} />

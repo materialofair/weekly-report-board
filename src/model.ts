@@ -1,6 +1,19 @@
 export type Block = { type: 'text', text: string } | { type: 'image', url: string, caption: string }
-export type Entry = { title: string, content: Block[] }
+export type Entry = {
+  title: string
+  content: Block[]
+  topic?: string
+  status?: 'pending' | 'progress' | 'resolved' | 'unknown'
+  due?: string
+}
 export type SectionKey = 'highlight' | 'lowlight' | 'needhelp'
+type Measure = { name: string, actual: number, unit: string }
+export type Metric = Measure & {
+  target?: number
+  direction?: 'higher' | 'lower'
+  aggregate?: 'sum'
+  source?: { section: SectionKey, item: number }
+}
 export type Report = {
   id: string
   date: string
@@ -11,6 +24,8 @@ export type Report = {
   highlight: Entry[]
   lowlight: Entry[]
   needhelp: Entry[]
+  metrics?: Metric[]
+  annualProgress?: Measure & { target: number }
   annualPerformance: string
 }
 
@@ -107,7 +122,63 @@ function section(value: unknown, label: string): Entry[] {
       }))
     }
     if (!content.length) throw new Error(path + ' 至少需要一段文字或一张图片')
-    return { title, content }
+    const result: Entry = { title, content }
+    if (entry.topic !== undefined) result.topic = textField(entry.topic, path + ' topic')
+    if (entry.due !== undefined) result.due = validDay(entry.due, path + ' due')
+    const { status } = entry
+    if (status !== undefined) {
+      if (status !== 'pending' && status !== 'progress' && status !== 'resolved' && status !== 'unknown') {
+        throw new Error(path + ' status 只能为 pending、progress、resolved 或 unknown')
+      }
+      result.status = status
+    }
+    return result
+  })
+}
+
+function numberField(raw: unknown, label: string): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) throw new Error(label + ' 需要有限数值')
+  return raw
+}
+
+function measure(value: Record<string, unknown>, label: string): Measure {
+  return {
+    name: textField(value.name, label + ' name'),
+    actual: numberField(value.actual, label + ' actual'),
+    unit: textField(value.unit, label + ' unit'),
+  }
+}
+
+function parseMetrics(value: unknown, report: Report, label: string): Metric[] {
+  if (!Array.isArray(value)) throw new Error(label + ' 需要数组')
+  const names = new Set<string>()
+  return value.map((row, index) => {
+    const path = label + ' 第 ' + (index + 1) + ' 项'
+    if (!isRecord(row)) throw new Error(path + ' 需要对象')
+    const metric: Metric = measure(row, path)
+    if (names.has(metric.name)) throw new Error(path + ' name 与本期其他指标重复')
+    names.add(metric.name)
+    if (row.target !== undefined) metric.target = numberField(row.target, path + ' target')
+    if (row.direction !== undefined) {
+      if (row.direction !== 'higher' && row.direction !== 'lower') throw new Error(path + ' direction 只能为 higher 或 lower')
+      metric.direction = row.direction
+    }
+    if (row.aggregate !== undefined) {
+      if (row.aggregate !== 'sum') throw new Error(path + ' aggregate 只能为 sum')
+      metric.aggregate = row.aggregate
+    }
+    if (row.source !== undefined) {
+      if (!isRecord(row.source)) throw new Error(path + ' source 需要对象')
+      const { section, item } = row.source
+      if (section !== 'highlight' && section !== 'lowlight' && section !== 'needhelp') {
+        throw new Error(path + ' source.section 需要有效栏目')
+      }
+      if (typeof item !== 'number' || !Number.isInteger(item) || item < 1 || item > report[section].length) {
+        throw new Error(path + ' source.item 需要该栏目中从 1 开始的条目序号')
+      }
+      metric.source = { section, item }
+    }
+    return metric
   })
 }
 
@@ -132,7 +203,7 @@ export function parseReports(value: unknown): Report[] {
     const { sample = false } = row
     if (typeof sample !== 'boolean') throw new Error(`${label} 的 sample 只能为 true 或 false`)
 
-    return {
+    const report: Report = {
       id, date, sample,
       title: textField(row.title, label + ' title'),
       department: textField(row.department, label + ' department', true),
@@ -142,6 +213,15 @@ export function parseReports(value: unknown): Report[] {
       needhelp: section(row.needhelp, label + ' needhelp'),
       annualPerformance: imagePath(row.annualPerformance, label + ' annualPerformance'),
     }
+    if (row.metrics !== undefined) report.metrics = parseMetrics(row.metrics, report, label + ' metrics')
+    if (row.annualProgress !== undefined) {
+      const path = label + ' annualProgress'
+      if (!isRecord(row.annualProgress)) throw new Error(path + ' 需要对象')
+      const target = numberField(row.annualProgress.target, path + ' target')
+      if (target <= 0) throw new Error(path + ' target 必须大于零')
+      report.annualProgress = { ...measure(row.annualProgress, path), target }
+    }
+    return report
   })
   return reports.sort((a, b) => b.date.localeCompare(a.date))
 }

@@ -9,6 +9,7 @@
   "engines": { "node": "^22.13.0 || >=24.0.0" },
   "scripts": {
     "dev": "vite",
+    "start:ai": "npm run build && node --experimental-strip-types scripts/ai-server.mjs",
     "build": "tsc --noEmit && vite build",
     "build:pages": "npm test && npm run build && node scripts/pages.mjs",
     "offline": "npm run build && node scripts/offline.mjs",

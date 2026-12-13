@@ -27,5 +27,5 @@ const standalone = html
   .replace(/<script [^>]*src="[^"]+"><\/script>/, () =>
     '<script id="offline-assets" type="application/json">' + inline + '</script>' +
     '<script type="module">' + read(js).replace(/<\/script/gi, '<\\/script') + '</script>')
-writeFileSync('部门经营周报-离线看板.html', standalone)
+writeFileSync('部门经营周报-AI版.html', standalone)
 console.log('离线看板已生成，共 ' + Math.ceil(Buffer.byteLength(standalone) / 1024) + ' KB')

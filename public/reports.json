@@ -29,6 +29,8 @@
         },
         {
           "title": "一次通过率提升至 99.32%",
+          "topic": "换型后首件检查",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -45,6 +47,8 @@
       "lowlight": [
         {
           "title": "单位加工成本超目标 0.04 元/颗",
+          "topic": "单位加工成本",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -63,6 +67,8 @@
         },
         {
           "title": "两批产品仍待复验，涉及 16 万颗",
+          "topic": "高频返测批次复核",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -74,6 +80,9 @@
       "needhelp": [
         {
           "title": "请批准追加终测外协预算 36 万元",
+          "topic": "终测外协预算",
+          "status": "pending",
+          "due": "2026-12-15",
           "content": [
             {
               "type": "text",
@@ -92,6 +101,9 @@
         },
         {
           "title": "请协调质量中心调拨 8 小时复验机时",
+          "topic": "复验机时调拨",
+          "status": "pending",
+          "due": "2026-12-14",
           "content": [
             {
               "type": "text",
@@ -100,6 +112,12 @@
           ]
         }
       ],
+      "metrics": [
+        {"name": "出货量", "actual": 1248, "target": 1200, "unit": "万颗", "direction": "higher", "aggregate": "sum", "source": {"section": "highlight", "item": 1}},
+        {"name": "一次通过率", "actual": 99.32, "target": 99.2, "unit": "%", "direction": "higher", "source": {"section": "highlight", "item": 2}},
+        {"name": "单位加工成本", "actual": 0.86, "target": 0.82, "unit": "元/颗", "direction": "lower", "source": {"section": "lowlight", "item": 1}}
+      ],
+      "annualProgress": {"name": "累计出货量", "actual": 59324, "target": 62000, "unit": "万颗"},
       "annualPerformance": "./images/performance-W50.svg"
     },
     {
@@ -112,6 +130,8 @@
       "highlight": [
         {
           "title": "出货恢复至 1,200 万颗，补齐上周积压",
+          "topic": "32 万颗积压订单补交",
+          "status": "resolved",
           "content": [
             {
               "type": "text",
@@ -121,6 +141,8 @@
         },
         {
           "title": "两条封装线完成换型验证",
+          "topic": "换型后首件检查",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -132,6 +154,8 @@
       "lowlight": [
         {
           "title": "一次通过率仍低于目标 0.02 个百分点",
+          "topic": "换型后首件检查",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -141,6 +165,8 @@
         },
         {
           "title": "每颗加工成本仍比目标高 0.02 元",
+          "topic": "单位加工成本",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -152,6 +178,9 @@
       "needhelp": [
         {
           "title": "请质量中心安排第三条线换型见证",
+          "topic": "第三条线换型见证",
+          "status": "pending",
+          "due": "2026-12-08",
           "content": [
             {
               "type": "text",
@@ -161,6 +190,9 @@
         },
         {
           "title": "请财务部核对返测工时费用",
+          "topic": "高频返测批次复核",
+          "status": "pending",
+          "due": "2026-12-09",
           "content": [
             {
               "type": "text",
@@ -169,6 +201,12 @@
           ]
         }
       ],
+      "metrics": [
+        {"name": "出货量", "actual": 1200, "target": 1200, "unit": "万颗", "direction": "higher", "aggregate": "sum", "source": {"section": "highlight", "item": 1}},
+        {"name": "一次通过率", "actual": 99.18, "target": 99.2, "unit": "%", "direction": "higher", "source": {"section": "highlight", "item": 2}},
+        {"name": "单位加工成本", "actual": 0.84, "target": 0.82, "unit": "元/颗", "direction": "lower", "source": {"section": "lowlight", "item": 2}}
+      ],
+      "annualProgress": {"name": "累计出货量", "actual": 58076, "target": 62000, "unit": "万颗"},
       "annualPerformance": "./images/performance-W49.svg"
     },
     {
@@ -181,6 +219,8 @@
       "highlight": [
         {
           "title": "两台备用终测设备完成安装",
+          "topic": "32 万颗积压订单补交",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -190,6 +230,8 @@
         },
         {
           "title": "查明三条封装线换型后的返测原因",
+          "topic": "换型后首件检查",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -201,6 +243,8 @@
       "lowlight": [
         {
           "title": "出货少于计划 32 万颗，准时交付率降至 97.5%",
+          "topic": "32 万颗积压订单补交",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -210,6 +254,8 @@
         },
         {
           "title": "一次通过率降至 99.12%，返测工时增加",
+          "topic": "单位加工成本",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -221,6 +267,9 @@
       "needhelp": [
         {
           "title": "请优先安排两台备用设备的放行检查",
+          "topic": "32 万颗积压订单补交",
+          "status": "pending",
+          "due": "2026-11-30",
           "content": [
             {
               "type": "text",
@@ -230,6 +279,9 @@
         },
         {
           "title": "请信息部提供批次级返测记录",
+          "topic": "高频返测批次复核",
+          "status": "pending",
+          "due": "2026-12-01",
           "content": [
             {
               "type": "text",
@@ -238,6 +290,12 @@
           ]
         }
       ],
+      "metrics": [
+        {"name": "出货量", "actual": 1168, "target": 1200, "unit": "万颗", "direction": "higher", "aggregate": "sum", "source": {"section": "lowlight", "item": 1}},
+        {"name": "一次通过率", "actual": 99.12, "target": 99.2, "unit": "%", "direction": "higher", "source": {"section": "lowlight", "item": 2}},
+        {"name": "单位加工成本", "actual": 0.85, "target": 0.82, "unit": "元/颗", "direction": "lower", "source": {"section": "lowlight", "item": 2}}
+      ],
+      "annualProgress": {"name": "累计出货量", "actual": 56876, "target": 62000, "unit": "万颗"},
       "annualPerformance": "./images/performance-W48.svg"
     },
     {
@@ -250,6 +308,8 @@
       "highlight": [
         {
           "title": "本周出货 1,216 万颗，超过计划 16 万颗",
+          "topic": "改期提货",
+          "status": "resolved",
           "content": [
             {
               "type": "text",
@@ -259,6 +319,8 @@
         },
         {
           "title": "两条线平均换型用时缩短 13 分钟",
+          "topic": "两条线提前备料",
+          "status": "resolved",
           "content": [
             {
               "type": "text",
@@ -270,6 +332,8 @@
       "lowlight": [
         {
           "title": "两类设备备件仍低于最低库存",
+          "topic": "两类备件到货",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -279,6 +343,8 @@
         },
         {
           "title": "三条线的新规格换型集中在同一天",
+          "topic": "三条线错峰换型",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -290,6 +356,9 @@
       "needhelp": [
         {
           "title": "请采购部协调两类备件提前交付",
+          "topic": "两类备件到货",
+          "status": "pending",
+          "due": "2026-11-25",
           "content": [
             {
               "type": "text",
@@ -299,6 +368,9 @@
         },
         {
           "title": "请计划部错开三条线的换型时间",
+          "topic": "三条线错峰换型",
+          "status": "pending",
+          "due": "2026-11-23",
           "content": [
             {
               "type": "text",
@@ -307,6 +379,12 @@
           ]
         }
       ],
+      "metrics": [
+        {"name": "出货量", "actual": 1216, "target": 1200, "unit": "万颗", "direction": "higher", "aggregate": "sum", "source": {"section": "highlight", "item": 1}},
+        {"name": "一次通过率", "actual": 99.23, "target": 99.2, "unit": "%", "direction": "higher", "source": {"section": "highlight", "item": 2}},
+        {"name": "单位加工成本", "actual": 0.82, "target": 0.82, "unit": "元/颗", "direction": "lower", "source": {"section": "highlight", "item": 2}}
+      ],
+      "annualProgress": {"name": "累计出货量", "actual": 55708, "target": 62000, "unit": "万颗"},
       "annualPerformance": "./images/performance-W47.svg"
     },
     {
@@ -319,6 +397,8 @@
       "highlight": [
         {
           "title": "一次通过率回升至 99.21%",
+          "topic": "换型后首件检查",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -328,6 +408,8 @@
         },
         {
           "title": "夜班加点减少 48 小时",
+          "topic": "两条线提前备料",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -339,6 +421,8 @@
       "lowlight": [
         {
           "title": "两批成品改期提货，出货少于计划 8 万颗",
+          "topic": "改期提货",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -348,6 +432,8 @@
         },
         {
           "title": "第二条线换型仍比试点线多用 12 分钟",
+          "topic": "两条线提前备料",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -359,6 +445,9 @@
       "needhelp": [
         {
           "title": "请销售部确认两批成品的提货窗口",
+          "topic": "改期提货",
+          "status": "pending",
+          "due": "2026-11-16",
           "content": [
             {
               "type": "text",
@@ -368,6 +457,9 @@
         },
         {
           "title": "请仓储部将备料提前至上一批完工前",
+          "topic": "两条线提前备料",
+          "status": "pending",
+          "due": "2026-11-18",
           "content": [
             {
               "type": "text",
@@ -376,6 +468,12 @@
           ]
         }
       ],
+      "metrics": [
+        {"name": "出货量", "actual": 1192, "target": 1200, "unit": "万颗", "direction": "higher", "aggregate": "sum", "source": {"section": "lowlight", "item": 1}},
+        {"name": "一次通过率", "actual": 99.21, "target": 99.2, "unit": "%", "direction": "higher", "source": {"section": "highlight", "item": 1}},
+        {"name": "单位加工成本", "actual": 0.83, "target": 0.82, "unit": "元/颗", "direction": "lower", "source": {"section": "highlight", "item": 2}}
+      ],
+      "annualProgress": {"name": "累计出货量", "actual": 54492, "target": 62000, "unit": "万颗"},
       "annualPerformance": "./images/performance-W46.svg"
     },
     {
@@ -397,6 +495,8 @@
         },
         {
           "title": "完成两条线十次换型计时",
+          "topic": "两条线提前备料",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -408,6 +508,8 @@
       "lowlight": [
         {
           "title": "插单增加换型次数，出货低于计划 25 万颗",
+          "topic": "插单排程",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -417,6 +519,8 @@
         },
         {
           "title": "一次通过率低于目标 0.06 个百分点",
+          "topic": "换型后首件检查",
+          "status": "progress",
           "content": [
             {
               "type": "text",
@@ -428,6 +532,9 @@
       "needhelp": [
         {
           "title": "请销售与计划部门统一插单截止时间",
+          "topic": "插单排程",
+          "status": "pending",
+          "due": "2026-11-10",
           "content": [
             {
               "type": "text",
@@ -437,6 +544,9 @@
         },
         {
           "title": "请质量中心调配一名首件检查员",
+          "topic": "试点线首件检查人手",
+          "status": "pending",
+          "due": "2026-11-10",
           "content": [
             {
               "type": "text",
@@ -445,6 +555,12 @@
           ]
         }
       ],
+      "metrics": [
+        {"name": "出货量", "actual": 1175, "target": 1200, "unit": "万颗", "direction": "higher", "aggregate": "sum", "source": {"section": "lowlight", "item": 1}},
+        {"name": "一次通过率", "actual": 99.14, "target": 99.2, "unit": "%", "direction": "higher", "source": {"section": "lowlight", "item": 2}},
+        {"name": "单位加工成本", "actual": 0.85, "target": 0.82, "unit": "元/颗", "direction": "lower", "source": {"section": "lowlight", "item": 1}}
+      ],
+      "annualProgress": {"name": "累计出货量", "actual": 53300, "target": 62000, "unit": "万颗"},
       "annualPerformance": "./images/performance-W45.svg"
     }
   ]

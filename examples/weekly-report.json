@@ -15,6 +15,8 @@
     },
     {
       "title": "一次通过率升至 99.32%",
+      "topic": "换型后首件检查",
+      "status": "progress",
       "text": "三条封装线统一首件检查标准后，一次通过率较上周提高 0.14 个百分点。",
       "images": ["./images/yield.svg"]
     }
@@ -22,6 +24,8 @@
   "lowlight": [
     {
       "title": "单位加工成本超目标 0.04 元/颗",
+      "topic": "单位加工成本",
+      "status": "progress",
       "content": [
         { "type": "text", "text": "本周加工成本为 0.86 元/颗。夜班加班和异常返测分别增加 0.03 元和 0.01 元。" },
         { "type": "image", "url": "./images/cost.svg", "caption": "单位加工成本偏差分析" },
@@ -30,19 +34,33 @@
     },
     {
       "title": "两批产品复验排期晚于客户交期",
+      "topic": "高频返测批次复核",
+      "status": "progress",
       "text": "共 16 万颗产品等待独立设备复验。现有设备最早 12 月 19 日可用，客户交期为 12 月 18 日。"
     }
   ],
   "needhelp": [
     {
       "title": "请于 12 月 15 日前批准追加终测外协预算 36 万元",
+      "topic": "终测外协预算",
+      "status": "pending",
+      "due": "2026-12-15",
       "text": "加急订单中有 60 万颗超出内部产能。按每颗 0.60 元委托外协，可保住 12 月 20 日交期。若全部由内部完成，预计延迟 3 天。",
       "images": ["./images/capacity.svg"]
     },
     {
       "title": "请协调质量中心调拨 8 小时复验机时",
+      "topic": "复验机时调拨",
+      "status": "pending",
+      "due": "2026-12-14",
       "text": "请于 12 月 14 日前确认 12 月 16 日的设备时段。林岚将在 12 月 17 日前完成两批复验。"
     }
   ],
+  "metrics": [
+    {"name": "出货量", "actual": 1248, "target": 1200, "unit": "万颗", "direction": "higher", "aggregate": "sum", "source": {"section": "highlight", "item": 1}},
+    {"name": "一次通过率", "actual": 99.32, "target": 99.2, "unit": "%", "direction": "higher", "source": {"section": "highlight", "item": 2}},
+    {"name": "单位加工成本", "actual": 0.86, "target": 0.82, "unit": "元/颗", "direction": "lower", "source": {"section": "lowlight", "item": 1}}
+  ],
+  "annualProgress": {"name": "累计出货量", "actual": 59324, "target": 62000, "unit": "万颗"},
   "annualPerformance": "./images/performance-W50.svg"
 }
