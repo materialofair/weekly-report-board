@@ -1,5 +1,7 @@
 # 部门周报看板 · Weekly Report Board
 
+**[打开在线演示](https://materialofair.github.io/weekly-report-board/)** · [浏览六期历史周报](https://materialofair.github.io/weekly-report-board/#history) · [查看单期 JSON 样稿](https://materialofair.github.io/weekly-report-board/sample/)
+
 面向部门负责人和董事长的图文周报阅读器。一份 JSON 就能展示本期报告、检索历史、放大图片，并将选中一期导出为独立 HTML 或打印为 PDF。使用 React、TypeScript 和 Vite，支持纯静态部署和离线阅读。
 
 [单期样稿](./examples/weekly-report.json) · [六期历史](./public/reports.json) · [填写模板](./部门周报模板.json) · [AI 写作指南](./agent.md) · [开发指南](./AGENTS.md)
@@ -75,7 +77,10 @@ npm run dev
 | --- | --- | --- |
 | 自动检查 | `npm test` | 检查解析、日期、检索、示例和图片引用 |
 | 静态网站 | `npm run build` | 类型检查后生成 `dist/`，支持子目录部署。用 `npm run preview` 本地预览 |
+| GitHub Pages 演示 | `npm run build:pages` | 先运行测试，再生成含六期看板和单期样稿的 `dist/` |
 | 全量离线看板 | `npm run offline` | 重新构建并在项目根目录生成可双击打开的 `部门经营周报-离线看板.html` |
+
+演示首页读取 [public/reports.json](./public/reports.json)，`/sample/` 单独读取 [examples/weekly-report.json](./examples/weekly-report.json)。GitHub Pages 从 `gh-pages` 分支根目录发布。更新演示时，请先核对 `dist/` 中的 JSON 和图片均可公开，再将其内容（包括 `.nojekyll`）同步到该分支。只更新 `main` 不会改变线上演示。
 
 > **保护内部数据**　这是公开源码项目。请把真实报告留在仓库外。产品不提供账号、权限、签批或发送服务。内部部署时，在有访问控制的环境中替换部署副本的 `reports.json` 和 `images/`，并保护静态文件本身。收到全量看板的人可以读取全部历史数据。
 
