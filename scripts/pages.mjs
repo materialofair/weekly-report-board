@@ -10,7 +10,9 @@ cpSync('dist/images', 'dist/sample/images', { recursive: true })
 
 writeFileSync('dist/.nojekyll', '')
 copyFileSync('LICENSE', 'dist/LICENSE')
-const notices = ['react', 'react-dom', 'scheduler', 'lucide-react'].map(name =>
+const notices = ['react', 'react-dom', 'scheduler', 'lucide-react', 'prosemirror-commands',
+  'prosemirror-history', 'prosemirror-keymap', 'prosemirror-model', 'prosemirror-state', 'prosemirror-transform',
+  'prosemirror-view', 'orderedmap', 'rope-sequence', 'w3c-keyname'].map(name =>
   name + '\n\n' + readFileSync('node_modules/' + name + '/LICENSE', 'utf8').trim()
 )
 writeFileSync('dist/THIRD-PARTY-NOTICES.txt', notices.join('\n\n') + '\n')

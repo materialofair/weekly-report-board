@@ -1,5 +1,8 @@
-export type Block = { type: 'text', text: string } | { type: 'image', url: string, caption: string }
-export type Entry = { title: string, content: Block[] }
+import { plain } from './inline.ts'
+
+export type Block = { type: 'text' | 'markdown', text: string } | { type: 'image', url: string, caption: string }
+export type Entry = { title: string, content: Block[], children?: Entry[] }
+export const maxChildDepth = 3
 export type SectionKey = 'highlight' | 'lowlight' | 'needhelp'
 export type Report = {
   id: string
@@ -11,7 +14,7 @@ export type Report = {
   highlight: Entry[]
   lowlight: Entry[]
   needhelp: Entry[]
-  annualPerformance: string
+  annualPerformance: string | { content: Block[] }
 }
 
 export function localDay(date = new Date()): string {
@@ -50,7 +53,7 @@ function validDay(value: unknown, label: string): string {
   return value
 }
 
-function imagePath(value: unknown, label: string): string {
+export function imagePath(value: unknown, label: string): string {
   const path = typeof value === 'string' ? value.trim() : ''
   const badUrl = new Error(`${label} 需要相对路径或 HTTP(S) 图片地址`)
   if (!path || /[\u0000-\u001f\\]|^\/\//.test(path)) throw badUrl
@@ -73,10 +76,13 @@ function textField(raw: unknown, label: string, optional = false): string {
   return raw.trim()
 }
 
-function parseBlock(value: unknown, label: string): Block {
+function parseBlock(value: unknown, label: string, draft: boolean): Block {
   if (typeof value === 'string') return { type: 'text', text: textField(value, label) }
   if (isRecord(value)) {
-    if (value.type === 'text') return { type: 'text', text: textField(value.text, label + ' text') }
+    if (value.type === 'text' || value.type === 'markdown') {
+      if (draft && typeof value.text === 'string') return { type: value.type, text: value.text }
+      return { type: value.type, text: textField(value.text, label + ' text') }
+    }
     if (value.type === 'image') return {
       type: 'image',
       url: imagePath(value.url, label + ' url'),
@@ -86,32 +92,56 @@ function parseBlock(value: unknown, label: string): Block {
   throw new Error(label + ' 需要文本或图片内容')
 }
 
-function section(value: unknown, label: string): Entry[] {
+function blocks(entry: Record<string, unknown>, path: string, draft: boolean): Block[] {
+  const content: Block[] = []
+  if (entry.content !== undefined) {
+    if (!Array.isArray(entry.content)) throw new Error(path + ' content 需要数组')
+    if ('text' in entry || 'images' in entry) throw new Error(path + ' 请勿同时填写 content 和 text、images')
+    return entry.content.map((block, index) => parseBlock(block, path + ' 的第 ' + (index + 1) + ' 段', draft))
+  } else {
+    const { images = [] } = entry
+    if (!Array.isArray(images)) throw new Error(path + ' images 需要数组')
+    const text = textField(entry.text, path + ' text', true)
+    if (text) content.push({ type: 'text', text })
+    images.forEach((url, index) => content.push({
+      type: 'image', url: imagePath(url, path + ' 的第 ' + (index + 1) + ' 张图片'), caption: '',
+    }))
+  }
+  return content
+}
+
+function section(value: unknown, label: string, draft: boolean, depth = 0): Entry[] {
   if (!Array.isArray(value)) throw new Error(label + ' 需要数组，无内容时请填写 []')
+  if (value.length && depth > maxChildDepth) throw new Error(label + ' 每条事项下最多允许三级子标题')
   return value.map((entry, i) => {
     const path = label + ' 第 ' + (i + 1) + ' 条'
     if (!isRecord(entry)) throw new Error(path + ' 需要对象')
-    const title = textField(entry.title, path + ' title')
-    let content: Block[] = []
-    if (entry.content !== undefined) {
-      if (!Array.isArray(entry.content)) throw new Error(path + ' content 需要数组')
-      if ('text' in entry || 'images' in entry) throw new Error(path + ' 请勿同时填写 content 和 text、images')
-      content = entry.content.map((block, index) => parseBlock(block, path + ' 的第 ' + (index + 1) + ' 段'))
-    } else {
-      const { images = [] } = entry
-      if (!Array.isArray(images)) throw new Error(path + ' images 需要数组')
-      const text = textField(entry.text, path + ' text', true)
-      if (text) content.push({ type: 'text', text })
-      images.forEach((url, index) => content.push({
-        type: 'image', url: imagePath(url, path + ' 的第 ' + (index + 1) + ' 张图片'), caption: '',
-      }))
-    }
-    if (!content.length) throw new Error(path + ' 至少需要一段文字或一张图片')
+    const title = textField(entry.title, path + ' title', draft)
+    const content = blocks(entry, path, draft)
+    const children = entry.children === undefined ? [] : section(entry.children, path + ' children', draft, depth + 1)
+    if (children.length) return { title, content, children }
+    if (!content.length && !draft) throw new Error(path + ' 至少需要一段文字或一张图片')
     return { title, content }
   })
 }
 
-export function parseReports(value: unknown): Report[] {
+function performance(value: unknown, path: string, draft: boolean): Report['annualPerformance'] {
+  if (typeof value === 'string') return imagePath(value, path)
+  const entry = Array.isArray(value) ? { content: value } : value
+  if (!isRecord(entry)) throw new Error(path + ' 需要图片地址或图文内容')
+  const content = blocks(entry, path, draft)
+  if (!content.length && !draft) throw new Error(path + ' 至少需要一段文字或一张图片')
+  return { content }
+}
+
+export function annualBlocks(report: Report): Block[] {
+  const value = report.annualPerformance
+  return typeof value === 'string' ? [{ type: 'image', url: value, caption: '' }] : value.content
+}
+
+// Only a local, unfinished draft may have blank titles or text. Image URLs,
+// dates, depth and other invariants are checked even when restoring a draft.
+export function parseReports(value: unknown, { draft = false } = {}): Report[] {
   const rows = isRecord(value) && 'reports' in value ? value.reports : Array.isArray(value) ? value : [value]
   if (!Array.isArray(rows)) throw new Error('reports 需要周报数组')
   const ids = new Set<string>()
@@ -134,13 +164,13 @@ export function parseReports(value: unknown): Report[] {
 
     return {
       id, date, sample,
-      title: textField(row.title, label + ' title'),
+      title: textField(row.title, label + ' title', draft),
       department: textField(row.department, label + ' department', true),
       author: textField(row.author, label + ' author', true),
-      highlight: section(row.highlight, label + ' highlight'),
-      lowlight: section(row.lowlight, label + ' lowlight'),
-      needhelp: section(row.needhelp, label + ' needhelp'),
-      annualPerformance: imagePath(row.annualPerformance, label + ' annualPerformance'),
+      highlight: section(row.highlight, label + ' highlight', draft),
+      lowlight: section(row.lowlight, label + ' lowlight', draft),
+      needhelp: section(row.needhelp, label + ' needhelp', draft),
+      annualPerformance: performance(row.annualPerformance, label + ' annualPerformance', draft),
     }
   })
   return reports.sort((a, b) => b.date.localeCompare(a.date))
@@ -151,7 +181,10 @@ export function searchReports(reports: Report[], query: string): Report[] {
   if (!needle) return reports
   const matches = (text: string) => text.toLowerCase().includes(needle)
   const keys: SectionKey[] = ['highlight', 'lowlight', 'needhelp']
+  const hasContent = (content: Block[]) => content.some(block => matches(block.type === 'image'
+    ? block.caption : block.type === 'markdown' ? plain(block.text) : block.text))
+  const hasEntry = (entry: Entry): boolean => matches(entry.title) || hasContent(entry.content) || !!entry.children?.some(hasEntry)
   return reports.filter(r => [r.date, r.title, r.department, r.author].some(matches) ||
-    keys.some(key => r[key].some(entry => matches(key) || matches(entry.title) ||
-      entry.content.some(block => matches(block.type === 'text' ? block.text : block.caption)))))
+    keys.some(key => r[key].length && (matches(key) || r[key].some(hasEntry))) ||
+    hasContent(annualBlocks(r)))
 }

@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CloudOff, Download, FileJson, FileSearch, FolderClock, LayoutDashboard, Search, Upload, X } from 'lucide-react'
+import { BookOpen, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CloudOff, Download, FileJson, FileSearch, FolderClock, LayoutDashboard, PencilLine, Search, Upload, X } from 'lucide-react'
 import { localDay, parseReports, searchReports, weekNumber, weekStart, type Report } from './model'
+import { dataset, editDataset, validationMessage, type Dataset } from './drafts'
 import { assetUrl } from './assets'
 import { full, issue, keyOf, period, selection } from './weekly'
 import { Archive, Board } from './Board'
+import { SidebarProvider } from './SidebarPanel'
 import { Lightbox, type Preview } from './Media'
 import { ImportDialog } from './Dialogs'
 import { ExportDialog, Paper } from './Paper'
 import './style.css'
+import './editor.css'
 
-type Dataset = { rows: Report[], name: string }
 type Popup = 'import' | 'export' | Preview | null
 
-function Heading({ report, reports, today }: { report: Report, reports: Report[], today: string }) {
+function Heading({ report, reports, today, edit }: {
+  report: Report, reports: Report[], today: string, edit?: (report: Report) => void
+}) {
   const index = reports.indexOf(report)
   const current = weekStart(report.date) === weekStart(today)
   return <div className="heading">
@@ -21,11 +25,18 @@ function Heading({ report, reports, today }: { report: Report, reports: Report[]
       {Array.from({ length: 38 }, (_, i) => <path key={i} d={`M120 ${185+i*2} C515 ${188-i*3}, 568 ${-102+i*6}, 848 ${103+i*2.3} S1125 ${37-i*2}, 1260 ${-25-i*3}`}/>)}
     </svg>
     <div className="report-info">
-      <div className="heading-title"><h1>{report.title}</h1>{report.sample && <span className="sample">示例数据</span>}</div>
+      <div className="heading-title"><h1>{edit
+        ? <input aria-label="周报标题" required value={report.title} onChange={e => edit({ ...report, title: e.target.value })} />
+        : report.title}</h1>{report.sample && <span className="sample">示例数据</span>}</div>
       <div className="meta">
         <span>呈报 <b>董事长</b></span>
-        {report.department && !report.title.includes(report.department) && <span>部门 <b>{report.department}</b></span>}
-        {report.author && <span>汇报人 <b>{report.author}</b></span>}
+        {edit ? <>
+          <label>部门<input aria-label="部门" value={report.department} onChange={e => edit({ ...report, department: e.target.value })} /></label>
+          <label>汇报人<input aria-label="汇报人" value={report.author} onChange={e => edit({ ...report, author: e.target.value })} /></label>
+        </> : <>
+          {report.department && !report.title.includes(report.department) && <span>部门 <b>{report.department}</b></span>}
+          {report.author && <span>汇报人 <b>{report.author}</b></span>}
+        </>}
         <span>报送日期 <b>{full(report.date)}</b></span>
       </div>
     </div>
@@ -54,12 +65,23 @@ function App() {
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
   const [popup, setPopup] = useState<Popup>(null)
+  const [editing, setEditing] = useState(false)
   const [query, setQuery] = useState('')
   const search = useRef<HTMLInputElement>(null)
   const source = file || data
   const reports = source?.rows || []
   const archive = hash === '#history'
   const report = archive ? undefined : selection(hash, reports, today)
+  const original = source?.originals.find(row => row.id === report?.id)
+  const modified = original !== report
+  const warning = report && source?.warnings.get(report.id)
+  const invalid = report && modified ? validationMessage(report) : ''
+  function update(next?: Report) {
+    if (!source || !original) return
+    const apply = file ? setFile : setData
+    apply(editDataset(source, original, next, !!file))
+  }
+  const edit = editing ? update : undefined
   const week = /^第?\s*(\d{1,2})\s*周$/.exec(query.trim())
   const results = week ? reports.filter(row => weekNumber(row.date) === Number(week[1])) : searchReports(reports, query)
   const close = () => setPopup(null)
@@ -73,7 +95,7 @@ function App() {
         return response.json()
       })
       .then(value => {
-        if (!controller.signal.aborted) setData({ rows: parseReports(value), name: 'reports.json' })
+        if (!controller.signal.aborted) setData(dataset(parseReports(value)))
       })
       .catch(err => {
         if (!controller.signal.aborted) setError(err instanceof SyntaxError ? 'reports.json 格式有误，请检查文件。' : err.message)
@@ -84,7 +106,7 @@ function App() {
   useEffect(() => {
     const update = () => setToday(localDay())
     const timer = window.setInterval(update, 30_000)
-    const change = () => { setHash(location.hash); close() }
+    const change = () => { setHash(location.hash); setEditing(false); close() }
     const shortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) {
         event.preventDefault()
@@ -107,16 +129,17 @@ function App() {
     document.title = report ? report.title + ' · ' + report.date : archive ? '历史周报' : '经营周报'
     window.scrollTo(0, 0)
     if (archive) search.current?.focus({ preventScroll: true })
-  }, [hash, report, archive, source])
+  }, [hash, report?.id, archive, source?.originals])
 
   function load(name: string, rows: Report[]) {
-    setFile({ name, rows })
+    setEditing(false)
+    setFile(dataset(rows, name))
     setQuery('')
     close()
     location.hash = '#board'
   }
 
-  return <>
+  return <SidebarProvider showAll={() => setQuery('')}>
     <div className="app">
       <header className="topbar">
         <div className="wrap header-inner">
@@ -124,6 +147,10 @@ function App() {
           <nav aria-label="主导航">
             <a className={!archive ? 'active' : ''} href="#board"><LayoutDashboard />周报看板</a>
             <a className={archive ? 'active' : ''} href="#history" onClick={() => setQuery('')}><FolderClock />历史周报</a>
+            {report && <div className="mode-switch" role="group" aria-label="周报模式">
+              <button aria-pressed={!editing} onClick={() => setEditing(false)}><BookOpen />阅读</button>
+              <button aria-pressed={editing} onClick={() => setEditing(true)}><PencilLine />编辑</button>
+            </div>}
           </nav>
           <div className="actions">
             <button className="search-link" aria-label="搜索周报" title="搜索全部周报 (⌘ / Ctrl K)" onClick={() => { location.hash = '#history'; search.current?.focus() }}><Search /></button>
@@ -134,7 +161,7 @@ function App() {
       </header>
       <main className="wrap">
         {file && <div className="file-bar"><FileJson size={17} /><span>正在预览 {file.name} · 共 {reports.length} 期 · 刷新后恢复原数据</span>
-          <button onClick={() => { setFile(undefined); setQuery(''); location.hash = '#board' }}>退出预览</button>
+          <button onClick={() => { setFile(undefined); setEditing(false); setQuery(''); location.hash = '#board' }}>退出预览</button>
         </div>}
         {!file && error ? <div className="surface empty" role="alert">
           <CloudOff /><h2>周报加载失败</h2><p>{error}</p><button className="primary" onClick={() => setRetry(retry + 1)}>重新加载</button>
@@ -154,8 +181,16 @@ function App() {
             <div className="surface empty"><FileSearch /><h2>{query ? '没有匹配的周报' : '暂无周报'}</h2>
               {query && <button className="outline" onClick={() => setQuery('')}>清除搜索</button>}</div>}
         </> : report ? <>
-          <Heading {...{ report, reports, today }} />
-          <Board key={report.id + report.date + source.name} {...{ report, reports }} preview={setPopup} />
+          <Heading {...{ report, reports, today, edit }} />
+          {(editing || modified || warning) && <div className="draft-bar">
+            <span role="status">{warning || (file ? '临时编辑，刷新或退出前请下载本期 JSON。' :
+              modified ? '本机草稿 · 仅保存在此浏览器，未上传' : '修改将自动保存在此浏览器，不会上传或覆盖原稿。')}</span>
+            {modified && <button onClick={() => {
+              if (window.confirm('确认丢弃此期的修改并恢复原稿？')) { setEditing(false); update() }
+            }}>恢复原稿</button>}
+            {invalid && <span role="alert">{invalid}</span>}
+          </div>}
+          <Board key={report.id + report.date + source.name} {...{ report, reports, edit }} preview={setPopup} />
         </> : <div className="surface empty">
           <FileSearch /><h2>{hash === '#today' ? full(today) + ' 暂无报送记录' : hash === '#current' ? '本周暂无周报' : '未找到周报'}</h2>
           <p>{reports.length ? '可以查看其他已收录的周报。' : '请导入包含周报的 JSON 文件。'}</p>
@@ -168,7 +203,7 @@ function App() {
     {popup === 'import' && <ImportDialog {...{ close, load, today }} />}
     {popup === 'export' && report && <ExportDialog key={report.date} report={report} close={close} />}
     {popup && typeof popup === 'object' && <Lightbox preview={popup} close={close} />}
-  </>
+  </SidebarProvider>
 }
 
 createRoot(document.getElementById('root')!).render(<App />)

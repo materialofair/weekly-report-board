@@ -1,9 +1,9 @@
 import { useLayoutEffect, useState } from 'react'
-import { ArrowRight, FileText, Printer } from 'lucide-react'
-import { assetUrl } from './assets'
+import { ArrowRight, FileJson, FileText, Printer } from 'lucide-react'
+import { validationMessage } from './drafts'
 import { Modal } from './Media'
 import { EntryBody, sections } from './Board'
-import type { Report } from './model'
+import { annualBlocks, type Report } from './model'
 import { full, issue, period } from './weekly'
 import paperStyle from './paper.css?inline'
 
@@ -23,12 +23,12 @@ export function Paper({ report: r }: { report: Report }) {
         <h2>{name}　<small>{label}</small></h2>
         {r[key].map((entry, i) => <div className="paper-entry" key={i}>
           <h3>{i + 1}.　{entry.title}</h3>
-          <EntryBody entry={entry} />
+          <EntryBody entry={entry} number={String(i + 1)} />
         </div>)}
         {!r[key].length && <p>本周无此类事项</p>}
       </section>)}
       <section className="paper-annual"><h2>年度绩效完成情况</h2>
-        <img src={assetUrl(r.annualPerformance)} alt="年度绩效完成情况" referrerPolicy="no-referrer" />
+        <EntryBody entry={{ title: '年度绩效完成情况', content: annualBlocks(r) }} />
       </section>
     </article>
   </>
@@ -73,6 +73,20 @@ export function ExportDialog({ report, close }: { report: Report, close: () => v
   const [error, setError] = useState('')
   const [controller] = useState(() => new AbortController())
   useLayoutEffect(() => () => controller.abort(), [controller])
+  const invalid = validationMessage(report)
+  if (invalid) return <Modal label="导出本期周报" close={close} className="export-dialog">
+    <h2>周报内容不完整</h2><p role="alert" className="error">{invalid}</p>
+    <button onClick={close}>返回周报</button>
+  </Modal>
+  function downloadJSON() {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = report.title + '-' + report.date + (report.sample ? '-示例' : '') + '.json'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+    close()
+  }
   async function prepare(print: boolean) {
     const original = document.querySelector<HTMLElement>('article.paper')!
     const snapshot = original.cloneNode(true) as HTMLElement
@@ -96,11 +110,13 @@ export function ExportDialog({ report, close }: { report: Report, close: () => v
   return <Modal label="导出本期周报" close={close} className="export-dialog">
     <h2>导出本期周报</h2>
     <p>{report.title}　·　{issue(report.date)}</p>
-    <p>仅包含本期三部分图文与末尾的年度绩效图。{report.sample && '本期为示例，导出件保留示例标识。'}</p>
+    <p>仅包含本期三栏内容和年度绩效。{report.sample && '本期为示例，导出件保留示例标识。'}</p>
     <button disabled={busy} onClick={() => prepare(true)}><Printer />
       <span><b>打印 / 保存为 PDF</b><small>选择 A4 纵向，在打印窗口中关闭页眉和页脚。</small></span><ArrowRight /></button>
     <button disabled={busy} onClick={() => prepare(false)}><FileText />
       <span><b>下载本期 HTML</b><small>内嵌附件，收件人可离线阅读。</small></span><ArrowRight /></button>
+    <button disabled={busy} onClick={downloadJSON}><FileJson />
+      <span><b>下载本期 JSON</b><small>可重新导入编辑；图片只保存地址，不包含图片文件。</small></span><ArrowRight /></button>
     {error && <p role="alert" className="error">{error}</p>}
     {busy && <p role="status">正在准备正文与附件…</p>}
   </Modal>

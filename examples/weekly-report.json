@@ -36,13 +36,28 @@
   "needhelp": [
     {
       "title": "请于 12 月 15 日前批准追加终测外协预算 36 万元",
-      "text": "加急订单中有 60 万颗超出内部产能。按每颗 0.60 元委托外协，可保住 12 月 20 日交期。若全部由内部完成，预计延迟 3 天。",
-      "images": ["./images/capacity.svg"]
+      "text": "加急订单中有 60 万颗超出内部产能。",
+      "images": ["./images/capacity.svg"],
+      "children": [
+        {
+          "title": "外协方案",
+          "content": [{ "type": "markdown", "text": "按每颗 **0.60 元** 委托外协，可保住 ==[green]12 月 20 日交期==。" }],
+          "children": [
+            { "title": "不批准的影响", "text": "若全部由内部完成，预计延迟 3 天。" }
+          ]
+        }
+      ]
     },
     {
       "title": "请协调质量中心调拨 8 小时复验机时",
       "text": "请于 12 月 14 日前确认 12 月 16 日的设备时段。林岚将在 12 月 17 日前完成两批复验。"
     }
   ],
-  "annualPerformance": "./images/performance-W50.svg"
+  "annualPerformance": {
+    "content": [
+      { "type": "markdown", "text": "累计出货 **59,324 万颗**，完成全年目标的 ==95.68%==。" },
+      { "type": "image", "url": "./images/performance-W50.svg", "caption": "截至第 50 周的年度绩效（示例）" },
+      { "type": "text", "text": "准时交付率与一次通过率均达标，单位加工成本仍高于目标。" }
+    ]
+  }
 }

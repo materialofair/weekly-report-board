@@ -44,3 +44,17 @@
   .paper-needhelp { break-inside:avoid }
   .paper-annual { margin-top:8pt }
 }
+
+/* Shared with the board and the editor; also embedded in a standalone report. */
+.rich-text { font-synthesis:weight style }
+.rich-text u { text-underline-offset:.15em }
+.rich-text code { font-size:.94em; padding:.06em .24em; border-radius:.25em; background:#eef2f8 }
+.rich-text mark { color:inherit; border-radius:.14em; box-decoration-break:clone }
+.ink-yellow { background:#ffed96 }
+.ink-green { background:#aff2cb }
+.ink-blue { background:#bddfff }
+.ink-pink { background:#ffd3df }
+.paper .subentry { padding-left:10pt; margin-top:5pt }
+.paper .subentry :is(h4,h5,h6) { font-size:10pt; break-after:avoid; margin-bottom:1pt }
+.paper .subentry span { color:#34577e; margin-right:6pt }
+.paper .paper-annual .figures:not(.paired) img { max-height:232mm; width:100% }
