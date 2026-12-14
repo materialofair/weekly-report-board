@@ -59,24 +59,28 @@ test('空间不足保留页面改动，手动保存可重试，但不能覆写�
   assert.equal(values.get(draftKey(original)), other)
 })
 
-test('导入不访问本机存储，只下载完整的所选一期；未下载或再次修改的期次仍需退出提醒', () => {
+test('导入不访问本机存储，只下载完整的所选一期；发起下载但未确认或再次修改的期次仍需退出提醒', () => {
   const second = { ...original, id: 'older', date: '2026-12-06' }
   const preview = dataset([original, second], '演示.json')
   const files = []
   const download = report => files.push(report)
-  const saved = new Map()
-  assert.equal(previewChanged(preview, saved), false)
+  const confirmed = new Map()
+  assert.equal(previewChanged(preview, confirmed), false)
   const row = { ...original, title: '临时修改' }
   const modified = editDataset(preview, original, row, true)
-  assert.equal(previewChanged(modified, saved), true)
+  assert.equal(previewChanged(modified, confirmed), true)
   assert.equal(saveReport(modified, row, () => { throw new Error() }).ok, false)
   assert.equal(saveReport(modified, row, download).ok, true)
-  saved.set(row.id, row)
-  assert.equal(previewChanged(modified, saved), false)
+  // A download request can report success even when a browser dialog is cancelled.
+  assert.equal(previewChanged(modified, confirmed), true)
+  assert.equal(saveReport(modified, row, () => undefined).ok, true)
+  assert.equal(previewChanged(modified, confirmed), true)
+  confirmed.set(row.id, row)
+  assert.equal(previewChanged(modified, confirmed), false)
   const empty = { ...row, title: '' }
   const incomplete = editDataset(modified, original, empty, true)
   assert.equal(saveReport(incomplete, empty, download).ok, false)
-  assert.equal(previewChanged(incomplete, saved), true)
-  assert.equal(previewChanged(editDataset(modified, second, { ...second, title: '往期也有新修改' }, true), saved), true)
+  assert.equal(previewChanged(incomplete, confirmed), true)
+  assert.equal(previewChanged(editDataset(modified, second, { ...second, title: '往期也有新修改' }, true), confirmed), true)
   assert.deepEqual(files, [row])
 })

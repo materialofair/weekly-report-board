@@ -71,8 +71,9 @@ function App() {
   const [hash, setHash] = useState(location.hash)
   const [data, setData] = useState<Dataset>()
   const [file, setFile] = useState<Dataset>()
-  const [downloads, setDownloads] = useState(new Map<string, Report>())
-  const unsavedPreview = previewChanged(file, downloads)
+  const [requestedDownloads, setRequestedDownloads] = useState(new Map<string, Report>())
+  const [confirmedDownloads, setConfirmedDownloads] = useState(new Map<string, Report>())
+  const unsavedPreview = previewChanged(file, confirmedDownloads)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
   const [popup, setPopup] = useState<Popup>(null)
@@ -88,7 +89,9 @@ function App() {
   const modified = !!original && original !== report
   const warning = report && source?.warnings.get(report.id)
   const invalid = report && (modified || local) ? validationMessage(report) : ''
-  const previewStatus = report && downloads.get(report.id) === report ? '已发起本期 JSON 下载，原文件未改动。' :
+  const downloadPending = !!file && !!report && modified && requestedDownloads.get(report.id) === report && confirmedDownloads.get(report.id) !== report
+  const previewStatus = report && confirmedDownloads.get(report.id) === report ? '已确认本期 JSON 已保存，原文件未改动。' :
+    downloadPending ? '已发起下载。请检查文件确实已保存，再确认；如果取消了，可重新下载。' :
     editing ? '临时编辑，点击「保存」下载本期 JSON，不会覆盖原文件。' : '临时修改未保存，离开前请导出本期 JSON。'
   function update(next?: Report) {
     if (!source || !report) return
@@ -169,17 +172,18 @@ function App() {
     return () => window.removeEventListener('beforeunload', warn)
   }, [data, unsavedPreview])
 
-  function downloaded() {
-    if (file && report) setDownloads(previous => new Map(previous).set(report.id, report))
+  function downloadRequested() {
+    if (file && report) setRequestedDownloads(previous => new Map(previous).set(report.id, report))
   }
 
   function canLeavePreview() {
-    return !unsavedPreview || window.confirm('还有导入的周报未保存为 JSON。离开后将丢失这些修改，仍要继续吗？')
+    return !unsavedPreview || window.confirm('有导入周报的修改还没确认已下载保存。离开将清除预览中的修改，仍要继续吗？')
   }
 
   function load(name: string, rows: Report[]) {
     if (!canLeavePreview()) return close()
-    setDownloads(new Map())
+    setRequestedDownloads(new Map())
+    setConfirmedDownloads(new Map())
     setEditing(false)
     setFile(dataset(rows, name))
     setQuery('')
@@ -205,7 +209,7 @@ function App() {
             <button className="outline" aria-label="导入 JSON" title="导入 JSON" onClick={() => setPopup('import')}><Upload /><span>导入</span><span className="json-label"> JSON</span></button>
             {report && <button className={editing ? 'outline' : 'primary'} aria-label="导出周报" title="导出周报"
               onClick={() => setPopup('export')}><Download /><span>导出周报</span></button>}
-            {editing && report && source && <SaveButton data={source} report={report} commit={setData} downloaded={downloaded} />}
+            {editing && report && source && <SaveButton data={source} report={report} commit={setData} downloadRequested={downloadRequested} />}
           </div>
         </div>
       </header>
@@ -215,7 +219,8 @@ function App() {
         {file && <div className="file-bar"><FileJson size={17} /><span>正在预览 {file.name} · 共 {reports.length} 期 · 刷新后恢复原数据</span>
           <button onClick={() => {
             if (!canLeavePreview()) return
-            setDownloads(new Map())
+            setRequestedDownloads(new Map())
+            setConfirmedDownloads(new Map())
             setFile(undefined); setEditing(false); setQuery(''); location.hash = '#board'
           }}>退出预览</button>
         </div>}
@@ -242,6 +247,7 @@ function App() {
             <span role="status">{warning || (file ? previewStatus :
               local ? '本机周报 · 已自动保存在此浏览器，未上传' :
               modified ? '本机草稿 · 仅保存在此浏览器，未上传' : '修改将自动保存在此浏览器，不会上传或覆盖原稿。')}</span>
+            {downloadPending && <button onClick={() => setConfirmedDownloads(previous => new Map(previous).set(report.id, report))}>确认文件已保存</button>}
             {modified && <button onClick={() => {
               if (window.confirm(file ? '确认丢弃临时修改并恢复原稿？' : '恢复原稿？本机编辑草稿将移至「最近删除」，可随时恢复。')) { setEditing(false); update() }
             }}>恢复原稿</button>}
@@ -258,7 +264,7 @@ function App() {
     </div>
     {report && <Paper key={report.date} report={report} />}
     {popup === 'import' && <ImportDialog {...{ close, load, today }} />}
-    {popup === 'export' && report && <ExportDialog key={'export-' + report.date} report={report} close={close} downloaded={downloaded} />}
+    {popup === 'export' && report && <ExportDialog key={'export-' + report.date} report={report} close={close} downloadRequested={downloadRequested} />}
     {popup && typeof popup === 'object' && <Lightbox preview={popup} close={close} />}
   </SidebarProvider>
 }

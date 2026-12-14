@@ -6,8 +6,8 @@ import type { Report } from './model'
 
 type Notice = { report: Report, ok: boolean, message: string }
 
-export function SaveButton({ data, report, commit, downloaded }: {
-  data: Dataset, report: Report, commit: (next: Dataset) => void, downloaded: () => void
+export function SaveButton({ data, report, commit, downloadRequested }: {
+  data: Dataset, report: Report, commit: (next: Dataset) => void, downloadRequested: () => void
 }) {
   const button = useRef<HTMLButtonElement>(null)
   const [notice, setNotice] = useState<Notice>()
@@ -28,7 +28,7 @@ export function SaveButton({ data, report, commit, downloaded }: {
   function save() {
     const result = saveReport(data, report)
     if (result.data !== data) commit(result.data)
-    if (data.imported && result.ok) downloaded()
+    if (data.imported && result.ok) downloadRequested()
     setNotice({ report, ok: result.ok, message: result.message })
   }
 

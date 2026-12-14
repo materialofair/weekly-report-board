@@ -11,11 +11,11 @@ export function downloadReportJSON(report: Report) {
   } finally { setTimeout(() => URL.revokeObjectURL(url), 10000) }
 }
 
-// Imported rows are immutable. Editing a previously downloaded row creates a
-// different object and must re-enable the guard for that week.
-export function previewChanged(file: Dataset | undefined, downloads: Map<string, Report>) {
+// An anchor click only requests a download. Only the exact revision the user
+// confirms is on disk can clear the guard; further edits are a new object.
+export function previewChanged(file: Dataset | undefined, confirmed: Map<string, Report>) {
   return !!file?.imported && file.rows.some((row, index) =>
-    row !== file.originals[index] && downloads.get(row.id) !== row)
+    row !== file.originals[index] && confirmed.get(row.id) !== row)
 }
 
 export function saveReport(data: Dataset, report: Report, download = downloadReportJSON) {

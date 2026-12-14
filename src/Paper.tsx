@@ -70,7 +70,7 @@ async function saveStandalone(report: Report, article: HTMLElement, signal: Abor
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
 
-export function ExportDialog({ report, close, downloaded }: { report: Report, close: () => void, downloaded: () => void }) {
+export function ExportDialog({ report, close, downloadRequested }: { report: Report, close: () => void, downloadRequested: () => void }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [controller] = useState(() => new AbortController())
@@ -83,7 +83,7 @@ export function ExportDialog({ report, close, downloaded }: { report: Report, cl
   function downloadJSON() {
     try {
       downloadReportJSON(report)
-      downloaded()
+      downloadRequested()
       close()
     } catch { setError('无法下载本期 JSON，请检查浏览器的下载权限。') }
   }
