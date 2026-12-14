@@ -2,7 +2,12 @@ import { useRef, useState } from 'react'
 import { CircleAlert, Download, FileJson, Upload } from 'lucide-react'
 import { Modal } from './Media'
 import { parseReports, type Report } from './model'
+import { Formatted } from './Formatted'
+import schema from '../schema/weekly-report.schema.json?raw'
 import template from '../部门周报模板.json'
+
+const richExample = { type: 'markdown', text: '**已复核** · ++口径不变++ · ==[green]达标==' }
+const jsonDownload = (text: string) => 'data:application/json;charset=utf-8,' + encodeURIComponent(text)
 
 type Close = { close: () => void }
 
@@ -44,10 +49,17 @@ export function ImportDialog({ close, today, load }: Close & { today: string, lo
     {error && <div role="alert" className="error"><CircleAlert size={17} />{error}</div>}
     <div className="template">
       <strong><FileJson size={18} />数据格式</strong>
-      <a download="周报模板.json" href={'data:application/json;charset=utf-8,' + encodeURIComponent(example)}>
-        <Download size={16} />下载模板</a>
+      <div>
+        <a download="weekly-report.schema.json" href={jsonDownload(schema)}><Download size={16} />JSON Schema</a>
+        <a download="周报模板.json" href={jsonDownload(example)}><Download size={16} />下载模板</a>
+      </div>
     </div>
-    <pre>{example}</pre>
-    <p>没有事项的栏目请保留空数组 []。请替换示例图片与内容，核实后将 sample 改为 false。</p>
+    <div className="import-format">
+      <p>在 content 数组中，使用 markdown 段落导入富文本。普通字符串和 text 段落保持原样。</p>
+      <code>{JSON.stringify(richExample)}</code>
+      <Formatted text={richExample.text} />
+    </div>
+    <details className="template-preview"><summary>查看完整模板</summary><pre>{example}</pre></details>
+    <p>每条事项下可再分三级 children，年度绩效也可混排图文和表格。表格用 table，rows 中各行列数须相同。没有事项的栏目保留 []。替换示例图文并核实后，再将 sample 改为 false。</p>
   </Modal>
 }

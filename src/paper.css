@@ -1,3 +1,4 @@
+@import './table.css';
 @page { size: A4 portrait; margin: 10.5mm 14mm }
 .paper { display:none; font:10pt/1.48 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; color:#152746; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
 .paper * { box-sizing:border-box; margin:0 }
@@ -44,3 +45,31 @@
   .paper-needhelp { break-inside:avoid }
   .paper-annual { margin-top:8pt }
 }
+
+/* Shared with the board and the editor; also embedded in a standalone report. */
+.rich-text { font-synthesis:weight style }
+.rich-text u { text-underline-offset:.15em }
+.rich-text code { font-size:.94em; padding:.06em .24em; border-radius:.25em; background:#eef2f8 }
+.rich-text mark { color:inherit; border-radius:.14em; box-decoration-break:clone }
+.rich-text mark code { background:transparent }
+.rich-text .font-sans { font-family:"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif }
+.rich-text .font-serif { font-family:SimSun, "Songti SC", STSong, "Noto Serif CJK SC", serif }
+.rich-text .font-kai { font-family:KaiTi, "Kaiti SC", STKaiti, BiauKai, "Noto Serif CJK SC", serif }
+.rich-text .font-mono { font-family:ui-monospace, Menlo, Consolas, "Noto Sans Mono CJK SC", monospace }
+.rich-text :is(.font-sans,.font-serif,.font-kai,.font-mono) code { font-family:inherit }
+.rich-text .size-small { font-size:.875em }
+.rich-text .size-large { font-size:1.25em }
+:is(.paper,.chapter,.rich-text,.ink-picker) .color-red { color:#a51228 }
+:is(.paper,.chapter,.rich-text,.ink-picker) .color-orange { color:#934105 }
+:is(.paper,.chapter,.rich-text,.ink-picker) .color-green { color:#05633f }
+:is(.paper,.chapter,.rich-text,.ink-picker) .color-blue { color:#0d48b4 }
+:is(.paper,.chapter,.rich-text,.ink-picker) .color-purple { color:#6331ac }
+:is(.paper,.chapter,.rich-text,.ink-picker) .color-gray { color:#4c5364 }
+.ink-yellow { background:#ffed96 }
+.ink-green { background:#aff2cb }
+.ink-blue { background:#bddfff }
+.ink-pink { background:#ffd3df }
+.paper .subentry { padding-left:10pt; margin-top:5pt }
+.paper .subentry :is(h4,h5,h6) { font-size:10pt; break-after:avoid; margin-bottom:1pt }
+.paper .subentry :is(h4,h5,h6) > span { color:#34577e; margin-right:6pt }
+.paper .paper-annual .figures:not(.paired) img { max-height:232mm; width:100% }

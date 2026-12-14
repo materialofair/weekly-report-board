@@ -1,0 +1,22 @@
+/* Included in paper.css so that the board, print and standalone file agree. */
+.report-table-wrap { max-width:100%; min-width:0; margin-top:14px; overflow-x:auto }
+.report-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:14px; line-height:1.55; color:#243750; font-variant-numeric:tabular-nums }
+.report-table caption { padding-bottom:7px; text-align:left; font-weight:600; color:#304a69; overflow-wrap:anywhere }
+.report-table :is(td, th) {
+  text-align:left; vertical-align:top; border:1px solid #d1dce8; padding:9px 12px;
+  overflow-wrap:anywhere; white-space:pre-wrap; height:2.8em
+}
+.report-table th { color:#1c4169; background:#ebf2fa; font-weight:650 }
+.report-table tbody tr:nth-child(even) { background:#f7f9fc }
+.report-table :is(td, th) p { font-size:inherit; line-height:inherit; color:inherit; margin:0; overflow-wrap:anywhere }
+.paper .report-table-wrap { margin:5pt 0 }
+.paper .report-table { font-size:inherit }
+@media print {
+  .paper .report-table-wrap { overflow:visible }
+  .paper .report-table { min-width:0 !important; width:100%; font-size:9pt }
+  .paper .report-table :is(td, th) { height:auto; padding:3pt 4pt }
+  .paper .report-table tr { break-inside:avoid }
+  .paper .report-table thead { display:table-header-group }
+  .paper .report-table caption { break-after:avoid; padding-bottom:3pt }
+  .paper :is(.paper-entry,.paper-annual,.paper-lowlight,.paper-needhelp):has(.report-table) { break-inside:auto }
+}

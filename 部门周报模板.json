@@ -9,6 +9,15 @@
       "title": "本周取得的关键成果",
       "content": [
         { "type": "text", "text": "写明目标、实际结果和差异。" },
+        {
+          "type": "table",
+          "caption": "目标与实际（示例，请替换）",
+          "header": true,
+          "rows": [
+            ["指标", "目标", "实际"],
+            ["示例指标", "100", { "type": "markdown", "text": "**105**" }]
+          ]
+        },
         { "type": "image", "url": "./images/delivery.svg", "caption": "支撑数据（示例图，请替换）" },
         { "type": "text", "text": "说明成果对交付、成本或质量的影响。" }
       ]
@@ -22,7 +31,16 @@
   "lowlight": [
     {
       "title": "未达成的目标或新出现的问题",
-      "text": "说明偏差、影响、原因、改进措施、责任人和完成时间。"
+      "text": "说明偏差及影响范围。",
+      "children": [
+        {
+          "title": "原因与改进",
+          "text": "区分已确认原因和待核实事项。",
+          "children": [
+            { "title": "跟进安排", "text": "填写具体措施、责任人和完成时间。" }
+          ]
+        }
+      ]
     }
   ],
   "needhelp": [
@@ -31,5 +49,10 @@
       "text": "说明建议方案、所需资源、最迟决策日期及延迟的影响。"
     }
   ],
-  "annualPerformance": "./images/performance-W50.svg"
+  "annualPerformance": {
+    "content": [
+      { "type": "markdown", "text": "写明**年度目标**、截至本周的实际结果和差异。" },
+      { "type": "image", "url": "./images/performance-W50.svg", "caption": "年度绩效（示例图，请替换）" }
+    ]
+  }
 }

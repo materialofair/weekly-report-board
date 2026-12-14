@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:weekly-report-board:report",
+  "title": "部门周报 · 写作与交换协议",
+  "description": "用于生成可导入的完整报告，不适用于未完成的本机草稿。可提交单期、数组或 reports 包装。此协议只列出有定义的字段；看板仍接受旧版简写，并容忍部分额外元数据。导入时还会检查日期真实性、整批 ID 唯一性、每个周一至周日仅一期和图片 URL 有效性。",
+  "oneOf": [
+    { "$ref": "#/$defs/report" },
+    { "$ref": "#/$defs/reports" },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reports"],
+      "properties": { "reports": { "$ref": "#/$defs/reports" } }
+    }
+  ],
+  "$defs": {
+    "reports": { "type": "array", "items": { "$ref": "#/$defs/report" } },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "date", "highlight", "lowlight", "needhelp", "annualPerformance"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonempty", "description": "省略时取报送日期，同一批次不可重复。" },
+        "title": { "$ref": "#/$defs/nonempty", "description": "纯文本标题。" },
+        "titleColor": { "$ref": "#/$defs/ink" },
+        "sectionColors": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "可分别设置各栏目标题字色；未指定时保留默认样式。",
+          "properties": {
+            "highlight": { "$ref": "#/$defs/ink" },
+            "lowlight": { "$ref": "#/$defs/ink" },
+            "needhelp": { "$ref": "#/$defs/ink" },
+            "annual": { "$ref": "#/$defs/ink" }
+          }
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?!0000-|9999-)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "本地报送日期，YYYY-MM-DD，年份 0001 至 9998。"
+        },
+        "department": { "type": "string" },
+        "author": { "type": "string" },
+        "sample": { "type": "boolean", "default": false, "description": "示例或未经确认的演示材料须保留 true。" },
+        "highlight": { "$ref": "#/$defs/section" },
+        "lowlight": { "$ref": "#/$defs/section" },
+        "needhelp": { "$ref": "#/$defs/section" },
+        "annualPerformance": { "$ref": "#/$defs/annual" }
+      }
+    },
+    "ink": {
+      "type": "string",
+      "enum": ["red", "orange", "green", "blue", "purple", "gray"],
+      "description": "标题字色；省略时保留默认样式。"
+    },
+    "nonempty": { "type": "string", "pattern": "\\S" },
+    "imagePath": {
+      "type": "string",
+      "description": "看板相对路径或 HTTP(S) 图片 URL。不允许协议相对路径、控制字符、反斜杠、data:、file: 或脚本协议。不要在地址两端放空白。",
+      "pattern": "^(?!\\s)(?!//)(?!.*\\s$)(?:[Hh][Tt][Tt][Pp][Ss]?://[^\\s/?#\\\\\\u0000-\\u001f]+(?:[/?#][^\\\\\\u0000-\\u001f]*)?|(?![A-Za-z][\\w+.-]*:)[^\\\\\\u0000-\\u001f]+)$",
+      "examples": ["./images/delivery.svg", "https://example.org/photo.png"]
+    },
+    "images": { "type": "array", "items": { "$ref": "#/$defs/imagePath" } },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "rows"],
+      "properties": {
+        "type": { "const": "table" },
+        "header": { "type": "boolean", "default": true, "description": "首行是否为列标题，计入总行数。" },
+        "caption": { "type": "string", "description": "纯文本表格标题。" },
+        "rows": {
+          "description": "1 至 100 行，每行 1 至 12 列，列数必须相等。允许单元格留空，但整表至少有一格非空。仅 markdown 单元格启用与正文相同的行内格式。",
+          "type": "array", "minItems": 1, "maxItems": 100,
+          "items": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "type": "string" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["type", "text"],
+                  "properties": {
+                    "type": { "enum": ["text", "markdown"] },
+                    "text": { "type": "string" }
+                  }
+                }
+              ]
+            }
+          },
+          "contains": {
+            "type": "array",
+            "contains": {
+              "anyOf": [
+                { "$ref": "#/$defs/nonempty" },
+                { "type": "object", "properties": { "text": { "$ref": "#/$defs/nonempty" } } }
+              ]
+            }
+          },
+          "anyOf": [
+            { "items": { "type": "array", "minItems": 1, "maxItems": 1 } },
+            { "items": { "type": "array", "minItems": 2, "maxItems": 2 } },
+            { "items": { "type": "array", "minItems": 3, "maxItems": 3 } },
+            { "items": { "type": "array", "minItems": 4, "maxItems": 4 } },
+            { "items": { "type": "array", "minItems": 5, "maxItems": 5 } },
+            { "items": { "type": "array", "minItems": 6, "maxItems": 6 } },
+            { "items": { "type": "array", "minItems": 7, "maxItems": 7 } },
+            { "items": { "type": "array", "minItems": 8, "maxItems": 8 } },
+            { "items": { "type": "array", "minItems": 9, "maxItems": 9 } },
+            { "items": { "type": "array", "minItems": 10, "maxItems": 10 } },
+            { "items": { "type": "array", "minItems": 11, "maxItems": 11 } },
+            { "items": { "type": "array", "minItems": 12, "maxItems": 12 } }
+          ]
+        }
+      }
+    },
+    "content": {
+      "type": "array",
+      "description": "按阅读顺序排列。裸字符串和 text 节点始终按字面显示，只有 markdown 节点启用行内样式。",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/table" },
+          { "$ref": "#/$defs/nonempty" },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "text"],
+            "properties": {
+              "type": { "const": "text" },
+              "text": { "$ref": "#/$defs/nonempty" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "text"],
+            "properties": {
+              "type": { "const": "markdown" },
+              "text": {
+                "$ref": "#/$defs/nonempty",
+                "description": "逐行解析，不执行 HTML，不生成链接或远程图片。支持 **加粗**、_斜体_、++下划线++、~~删除线~~、反引号代码、==黄色==、==[blue]蓝色==、==[green]绿色==、==[pink]粉色==。字色 [color=red]重点[/color]（取值同 ink）、字体 [font=serif]宋体[/font]（sans、serif、kai、mono）、字号 [size=large]大号[/size]（small、large）可叠加。",
+                "examples": ["**已复核**，++口径不变++，完成率 ==[green]98%==。"]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "url"],
+            "properties": {
+              "type": { "const": "image" },
+              "url": { "$ref": "#/$defs/imagePath" },
+              "caption": { "type": "string", "description": "纯文本图注。" }
+            }
+          }
+        ]
+      }
+    },
+    "body": {
+      "type": "object",
+      "description": "content 与旧版 text、images 简写互斥。简写只产生纯文本和图片。",
+      "properties": {
+        "content": { "$ref": "#/$defs/content" },
+        "text": { "type": "string" },
+        "images": { "$ref": "#/$defs/images" }
+      },
+      "not": { "required": ["content"], "anyOf": [{ "required": ["text"] }, { "required": ["images"] }] }
+    },
+    "hasBody": {
+      "type": "object",
+      "anyOf": [
+        { "required": ["content"], "properties": { "content": { "type": "array", "minItems": 1 } } },
+        { "required": ["text"], "properties": { "text": { "$ref": "#/$defs/nonempty" } } },
+        { "required": ["images"], "properties": { "images": { "type": "array", "minItems": 1 } } }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "$ref": "#/$defs/body",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": { "$ref": "#/$defs/nonempty", "description": "纯文本标题。" },
+        "titleColor": { "$ref": "#/$defs/ink" },
+        "children": { "type": "array" },
+        "content": true, "text": true, "images": true
+      },
+      "anyOf": [
+        { "$ref": "#/$defs/hasBody" },
+        { "required": ["children"], "properties": { "children": { "type": "array", "minItems": 1 } } }
+      ]
+    },
+    "section": {
+      "type": "array",
+      "description": "无事项时使用空数组。每个事项下可再分三级子标题，父项可仅含标题与非空子项。",
+      "items": {
+        "type": "object", "$ref": "#/$defs/entry",
+        "properties": { "children": { "$ref": "#/$defs/firstChildren" } }
+      }
+    },
+    "firstChildren": {
+      "type": "array",
+      "items": {
+        "type": "object", "$ref": "#/$defs/entry",
+        "properties": { "children": { "$ref": "#/$defs/secondChildren" } }
+      }
+    },
+    "secondChildren": {
+      "type": "array",
+      "items": {
+        "type": "object", "$ref": "#/$defs/entry",
+        "properties": { "children": { "$ref": "#/$defs/thirdChildren" } }
+      }
+    },
+    "thirdChildren": {
+      "type": "array",
+      "items": {
+        "type": "object", "$ref": "#/$defs/entry",
+        "properties": { "children": { "type": "array", "maxItems": 0 } }
+      }
+    },
+    "annual": {
+      "description": "推荐使用含非空 content 的对象。也接受直接的图文数组、text/images 简写或旧版图片地址字符串。仅文字时使用 text 或 content，不要使用裸字符串。",
+      "oneOf": [
+        { "$ref": "#/$defs/imagePath" },
+        { "type": "array", "$ref": "#/$defs/content", "minItems": 1 },
+        {
+          "type": "object",
+          "allOf": [{ "$ref": "#/$defs/body" }, { "$ref": "#/$defs/hasBody" }],
+          "additionalProperties": false,
+          "properties": { "content": true, "text": true, "images": true }
+        }
+      ]
+    }
+  }
+}
