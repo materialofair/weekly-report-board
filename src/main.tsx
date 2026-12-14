@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { BookOpen, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CloudOff, Download, FileJson, FileSearch, FolderClock, LayoutDashboard, PencilLine, Search, Upload, X } from 'lucide-react'
 import { localDay, parseReports, searchReports, weekNumber, weekStart, type Report } from './model'
 import { dataset, editDataset, validationMessage, type Dataset } from './drafts'
+import { ReportActions } from './ReportActions'
+import { removeReport } from './lifecycle'
 import { assetUrl } from './assets'
 import { full, issue, keyOf, period, selection } from './weekly'
 import { Archive, Board } from './Board'
@@ -12,6 +14,7 @@ import { ImportDialog } from './Dialogs'
 import { ExportDialog, Paper } from './Paper'
 import './style.css'
 import './editor.css'
+import './lifecycle.css'
 
 type Popup = 'import' | 'export' | Preview | null
 
@@ -73,13 +76,27 @@ function App() {
   const archive = hash === '#history'
   const report = archive ? undefined : selection(hash, reports, today)
   const original = source?.originals.find(row => row.id === report?.id)
-  const modified = original !== report
+  const local = !!report && !original
+  const modified = !!original && original !== report
   const warning = report && source?.warnings.get(report.id)
-  const invalid = report && modified ? validationMessage(report) : ''
+  const invalid = report && (modified || local) ? validationMessage(report) : ''
   function update(next?: Report) {
-    if (!source || !original) return
-    const apply = file ? setFile : setData
-    apply(editDataset(source, original, next, !!file))
+    if (!source || !report) return
+    if (file) return setFile(editDataset(file, original!, next, true))
+    if (next) return setData(editDataset(source, original ?? report, next, false))
+    try { setData(removeReport(source, report)) }
+    catch (error) { window.alert((error as Error).message) }
+  }
+  function openWeek(next: Dataset, row?: Report, edit = false) {
+    const target = row ? keyOf(row) : '#board'
+    // Navigate and select the requested mode together. A later hashchange
+    // would reset a freshly created week to reading mode.
+    if (location.hash !== target) history.pushState(null, '', target)
+    setData(next)
+    setHash(target)
+    setEditing(edit)
+    setQuery('')
+    window.scrollTo(0, 0)
   }
   const edit = editing ? update : undefined
   const week = /^第?\s*(\d{1,2})\s*周$/.exec(query.trim())
@@ -95,7 +112,9 @@ function App() {
         return response.json()
       })
       .then(value => {
-        if (!controller.signal.aborted) setData(dataset(parseReports(value)))
+        if (controller.signal.aborted) return
+        const loaded = dataset(parseReports(value))
+        setData(old => old?.warnings.size ? old : loaded)
       })
       .catch(err => {
         if (!controller.signal.aborted) setError(err instanceof SyntaxError ? 'reports.json 格式有误，请检查文件。' : err.message)
@@ -131,6 +150,15 @@ function App() {
     if (archive) search.current?.focus({ preventScroll: true })
   }, [hash, report?.id, archive, source?.originals])
 
+  // If quota denial or a concurrent write prevented saving, protect the
+  // in-memory text until the user has a chance to export it.
+  useEffect(() => {
+    if (!data || !data.rows.some(row => data.warnings.has(row.id) && !data.originals.includes(row))) return
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [data])
+
   function load(name: string, rows: Report[]) {
     setEditing(false)
     setFile(dataset(rows, name))
@@ -160,10 +188,12 @@ function App() {
         </div>
       </header>
       <main className="wrap">
+        {data && !file && <ReportActions key={hash + ':' + report?.id} data={data}
+          current={report} today={today} editing={editing} done={openWeek} />}
         {file && <div className="file-bar"><FileJson size={17} /><span>正在预览 {file.name} · 共 {reports.length} 期 · 刷新后恢复原数据</span>
           <button onClick={() => { setFile(undefined); setEditing(false); setQuery(''); location.hash = '#board' }}>退出预览</button>
         </div>}
-        {!file && error ? <div className="surface empty" role="alert">
+        {!file && error && !data ? <div className="surface empty" role="alert">
           <CloudOff /><h2>周报加载失败</h2><p>{error}</p><button className="primary" onClick={() => setRetry(retry + 1)}>重新加载</button>
         </div> : !source ? <div className="loading" aria-label="正在加载周报" /> : archive ? <>
           <div className="history-heading">
@@ -177,23 +207,24 @@ function App() {
               {query && <button aria-label="清除搜索" onClick={() => setQuery('')}><X size={17} /></button>}
             </label>
           </div>
-          {results.length ? <Archive reports={results} today={today} /> :
+          {results.length ? <Archive reports={results} today={today} originals={source.originals} /> :
             <div className="surface empty"><FileSearch /><h2>{query ? '没有匹配的周报' : '暂无周报'}</h2>
               {query && <button className="outline" onClick={() => setQuery('')}>清除搜索</button>}</div>}
         </> : report ? <>
           <Heading {...{ report, reports, today, edit }} />
-          {(editing || modified || warning) && <div className="draft-bar">
+          {(editing || modified || local || warning) && <div className="draft-bar">
             <span role="status">{warning || (file ? '临时编辑，刷新或退出前请下载本期 JSON。' :
+              local ? '本机周报 · 已自动保存在此浏览器，未上传' :
               modified ? '本机草稿 · 仅保存在此浏览器，未上传' : '修改将自动保存在此浏览器，不会上传或覆盖原稿。')}</span>
             {modified && <button onClick={() => {
-              if (window.confirm('确认丢弃此期的修改并恢复原稿？')) { setEditing(false); update() }
+              if (window.confirm(file ? '确认丢弃临时修改并恢复原稿？' : '恢复原稿？本机编辑草稿将移至「最近删除」，可随时恢复。')) { setEditing(false); update() }
             }}>恢复原稿</button>}
             {invalid && <span role="alert">{invalid}</span>}
           </div>}
           <Board key={report.id + report.date + source.name} {...{ report, reports, edit }} preview={setPopup} />
         </> : <div className="surface empty">
           <FileSearch /><h2>{hash === '#today' ? full(today) + ' 暂无报送记录' : hash === '#current' ? '本周暂无周报' : '未找到周报'}</h2>
-          <p>{reports.length ? '可以查看其他已收录的周报。' : '请导入包含周报的 JSON 文件。'}</p>
+          <p>{file ? '可选择其他已导入的周报或退出预览。' : '点击上方「新建周报」从空白开始，也可以导入 JSON。'}</p>
           {!!reports.length && <a className="primary" href="#board">查看最新周报</a>}
           <a className="outline" href="#history">历史周报</a>
         </div>}
@@ -201,7 +232,7 @@ function App() {
     </div>
     {report && <Paper key={report.date} report={report} />}
     {popup === 'import' && <ImportDialog {...{ close, load, today }} />}
-    {popup === 'export' && report && <ExportDialog key={report.date} report={report} close={close} />}
+    {popup === 'export' && report && <ExportDialog key={'export-' + report.date} report={report} close={close} />}
     {popup && typeof popup === 'object' && <Lightbox preview={popup} close={close} />}
   </SidebarProvider>
 }

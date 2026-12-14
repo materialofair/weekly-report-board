@@ -4,6 +4,7 @@ import { annualBlocks, addDays, weekNumber, weekStart, type Block, type Entry, t
 import { full, keyOf, period, short } from './weekly'
 import { Picture, type Preview } from './Media'
 import { EditBlocks, EditEntries } from './Editor'
+import { ContentHistory } from './ContentActions'
 import { Formatted } from './Formatted'
 import { assetUrl } from './assets'
 import { SidebarPanel } from './SidebarPanel'
@@ -96,7 +97,7 @@ export function Board({ report, reports, preview, edit }: {
 }) {
   const past = reports.filter(row => row.date < report.date).slice(0, 5)
   return <div className="board">
-    <div className="chapters">
+    <ContentHistory><div className="chapters">
       {sections.map(({ name, label, Icon, key }) => <section id={key} className={'chapter surface ' + key} key={key}>
         <h2><span className="symbol"><Icon /></span>{name}<small>{label}</small><span className="count">{report[key].length} 项</span></h2>
         {edit ? <EditEntries entries={report[key]} anchor={key} change={entries => edit({ ...report, [key]: entries })} />
@@ -110,10 +111,11 @@ export function Board({ report, reports, preview, edit }: {
         <h2><span className="symbol"><ChartColumn /></span>{annual}</h2>
         <div className="item">
           {edit ? <EditBlocks content={annualBlocks(report)} change={content => edit({ ...report, annualPerformance: { content } })} />
+            : !annualBlocks(report).length ? <p className="no-items">尚未填写年度绩效，切换到编辑后可添加文字或图片。</p>
             : <EntryBody entry={{ title: annual, content: annualBlocks(report) }} preview={preview} />}
         </div>
       </section>
-    </div>
+    </div></ContentHistory>
     <aside>
       <Directory report={report} />
       {past.length > 0 && <SidebarPanel name="recent">
@@ -128,11 +130,12 @@ export function Board({ report, reports, preview, edit }: {
   </div>
 }
 
-export function Archive({ reports, today }: { reports: Report[], today: string }) {
+export function Archive({ reports, today, originals }: { reports: Report[], today: string, originals: Report[] }) {
   return <div className="archive surface">
     {reports.map(row => <a href={keyOf(row)} key={row.id}>
       <div className="issue"><strong>第 {weekNumber(row.date)} 周</strong><small>{period(row.date)}</small></div>
-      <div className="intro"><strong>{row.title}{row.sample && <small>示例</small>}</strong>
+      <div className="intro"><strong>{row.title || '未命名周报'}{row.sample && <small>示例</small>}
+          {!originals.some(source => source.id === row.id) && <small className="local-week">本机周报</small>}</strong>
         <p>{row.highlight[0]?.title || row.lowlight[0]?.title || row.needhelp[0]?.title || annual}</p>
       </div>
       <div className="archive-meta">

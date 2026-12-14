@@ -81,7 +81,7 @@ function parseBlock(value: unknown, label: string, draft: boolean): Block {
   if (isRecord(value)) {
     if (value.type === 'text' || value.type === 'markdown') {
       if (draft && typeof value.text === 'string') return { type: value.type, text: value.text }
-      return { type: value.type, text: textField(value.text, label + ' text') }
+      return { type: value.type, text: textField(value.text, label + ' ' + value.type + '.text') }
     }
     if (value.type === 'image') return {
       type: 'image',
@@ -89,7 +89,7 @@ function parseBlock(value: unknown, label: string, draft: boolean): Block {
       caption: textField(value.caption, label + ' caption', true),
     }
   }
-  throw new Error(label + ' 需要文本或图片内容')
+  throw new Error(label + ' 需要普通字符串或 type 为 text、markdown、image 的对象。富文本请写成 {"type":"markdown","text":"**重点**"}。')
 }
 
 function blocks(entry: Record<string, unknown>, path: string, draft: boolean): Block[] {

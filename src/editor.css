@@ -88,3 +88,53 @@
   .mode-switch button { padding-inline:8px }
   .add-tools button { font-size:12px }
 }
+
+/* Row actions stay separate from the rich-text formatting toolbar. */
+.order-tools { flex-shrink:0 }
+.order-tools > button:not(.row-trigger) span, .row-menu .compact-moves { display:none }
+.order-tools > .row-trigger span { margin-right:-3px }
+.order-tools > .row-trigger, .edit-title .order-tools > .row-trigger {
+  width:auto; min-height:34px; padding:0 8px; gap:3px; font-size:13px; font-weight:550;
+  white-space:nowrap; color:var(--deep); background:var(--faint); margin-left:4px
+}
+.order-tools > .row-trigger:hover:enabled { background:var(--tint); color:var(--brand) }
+.row-trigger svg { width:14px; height:14px }
+.ordered :is(input, textarea, .ProseMirror, .row-trigger, .edit-picture) {
+  scroll-margin-top:var(--anchor, 94px); scroll-margin-bottom:80px
+}
+.row-menu { width:min(390px, 94vw); font-size:14px; font-weight:400; text-align:left }
+.row-menu .modal-content { padding:22px }
+.row-menu .modal-content h2 { margin:0 34px 6px 0; padding:3px 0 0; border:0; font-size:18px }
+.row-menu .row-summary {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  margin:0 0 15px; color:var(--muted); font-size:13px
+}
+.row-menu .modal-content p { line-height:1.6 }
+.row-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:14px }
+.row-options button, .edit-title .row-options button {
+  width:auto; min-height:43px; height:auto; gap:6px; padding:7px 3px;
+  border-radius:7px; color:var(--deep); background:var(--faint); font-size:14px; font-weight:520
+}
+.order-tools .row-options button:not(.danger):hover { color:var(--brand); background:var(--tint) }
+.row-options button.danger { color:#ae3224; background:#fff3f1 }
+.row-options button.danger:hover:enabled { color:#962216; background:#ffe3df }
+.row-menu .modal-content .row-hint { margin:13px 0 0; font-size:12px }
+.content-undo {
+  position:fixed; z-index:5; bottom:calc(18px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:9px; padding:5px 6px 5px 16px; border-radius:10px;
+  background:var(--ink); box-shadow:0 5px 18px #0d1c3933; color:white; font-size:14px; white-space:nowrap
+}
+.content-undo button { min-width:36px; min-height:36px; gap:4px; color:#c4dcff; border-radius:6px }
+.content-undo button:first-of-type { padding-inline:9px; font-weight:600 }
+.content-undo button:hover { background:#ffffff21 }
+.content-undo svg { width:16px; height:16px }
+@media(max-width:735px) {
+  .order-tools > button:not(.row-trigger), .order-tools > .row-trigger span { display:none }
+  .row-menu .compact-moves { display:contents }
+  .row-menu .modal-content { padding:19px 15px }
+  .edit-title .order-tools { align-self:center }
+  .edit-title > span { max-width:35% }
+  .ordered-block .order-tools { margin-top:3px }
+  .order-tools > .row-trigger, .edit-title .order-tools > .row-trigger { min-height:36px; margin-left:0 }
+  .row-options button, .edit-title .row-options button { font-size:13px }
+}
