@@ -60,6 +60,6 @@ export function ImportDialog({ close, today, load }: Close & { today: string, lo
       <Formatted text={richExample.text} />
     </div>
     <details className="template-preview"><summary>查看完整模板</summary><pre>{example}</pre></details>
-    <p>每条事项下可再分三级 children，年度绩效也可图文混排。没有事项的栏目保留 []。替换示例图文并核实后，再将 sample 改为 false。</p>
+    <p>每条事项下可再分三级 children，年度绩效也可混排图文和表格。表格用 table，rows 中各行列数须相同。没有事项的栏目保留 []。替换示例图文并核实后，再将 sample 改为 false。</p>
   </Modal>
 }

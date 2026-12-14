@@ -3,38 +3,60 @@ const markers = {
   strong: '**', em: '_', underline: '++', strike: '~~',
   yellow: '==', blue: '==[blue]', green: '==[green]', pink: '==[pink]', code: '`',
 } as const
-export type Format = keyof typeof markers
+// These keys alone define the extra Markdown tags, CSS class names, editor
+// controls and allowed title colors. Values are labels, never author CSS.
+export const styles = {
+  color: { red: '红色', orange: '橙色', green: '绿色', blue: '蓝色', purple: '紫色', gray: '灰色' },
+  font: { sans: '黑体', serif: '宋体', kai: '楷体', mono: '等宽' },
+  size: { small: '小号', large: '大号' },
+} as const
+export type Ink = keyof typeof styles.color
+export const inks = Object.keys(styles.color) as Ink[]
+export type Group = keyof typeof styles
+type StyleMark = { [K in Group]: `${K}-${keyof typeof styles[K] & string}` }[Group]
+export type Format = keyof typeof markers | StyleMark
 export type Run = { text: string, marks: Format[] }
 export const colors: Format[] = ['yellow', 'blue', 'green', 'pink']
-const delimiters = new Map<string, Format>(Object.entries(markers).map(([key, value]) => [value, key as Format]))
-delimiters.set('*', 'em')
+
+// Background, foreground, family, and size are independent exclusive groups.
+const tokens = new Map<string, { mark: Format, group: string, close: string }>()
+const delimiters = new Map<Format, { start: string, end: string }>()
+function register(mark: Format, group: string, start: string, end: string) {
+  tokens.set(start, { mark, group, close: end })
+  delimiters.set(mark, { start, end })
+}
+for (const mark of Object.keys(markers) as (keyof typeof markers)[]) {
+  const background = colors.includes(mark)
+  register(mark, background ? 'background' : mark, markers[mark], background ? '==' : markers[mark])
+}
+tokens.set('*', { mark: 'em', group: 'em', close: '*' })
+for (const group of Object.keys(styles) as Group[]) {
+  for (const value of Object.keys(styles[group])) {
+    register(`${group}-${value}` as StyleMark, group, `[${group}=${value}]`, `[/${group}]`)
+  }
+}
 
 // Pair delimiters before producing runs. Unclosed markers remain visible; nesting
-// is limited to one of each mark, including at most one background color.
+// is bounded by the number of groups, and code keeps other markers literal.
 export function inline(line: string): Run[] {
-  const tokens = line.split(/(\\[\\*_+~`=\[]|\*\*|\*|_|\+\+|~~|`|==(?:\[(?:green|pink|blue)\])?)/g)
-  const open: number[] = []
+  const pieces = line.split(/(\\[\\*_+~`=\[]|\*\*|\*|_|\+\+|~~|`|==(?:\[(?:green|pink|blue)\])?|\[(?:\/(?:color|font|size)|(?:color|font|size)=[a-z]+)\])/g)
+  const open: { i: number, mark: Format, group: string, close: string }[] = []
   const paired = new Map<number, Format>()
-  tokens.forEach((token, i) => {
-    const format = delimiters.get(token)
-    if (!format) return
+  pieces.forEach((token, i) => {
+    if (!(i % 2)) return
     const top = open.at(-1)
-    if (top !== undefined) {
-      const active = delimiters.get(tokens[top])!
-      if (tokens[top] === token || (colors.includes(active) && token === '==')) {
-        if (i !== top + 2 || tokens[top + 1]) {
-          paired.set(top, active)
-          paired.set(i, active)
-        }
-        open.pop()
-        return
+    if (top && (top.close === token || (top.group === 'background' && pieces[top.i] === token))) {
+      if (i !== top.i + 2 || pieces[top.i + 1]) {
+        paired.set(top.i, top.mark)
+        paired.set(i, top.mark)
       }
-      if (active === 'code') return
+      open.pop()
+      return
     }
-    if (!open.some(j => {
-      const active = delimiters.get(tokens[j])!
-      return active === format || (colors.includes(active) && colors.includes(format))
-    })) open.push(i)
+    const opener = tokens.get(token)
+    if (opener && top?.mark !== 'code' && !open.some(item => item.group === opener.group)) {
+      open.push({ i, ...opener })
+    }
   })
 
   const runs: Run[] = []
@@ -44,7 +66,7 @@ export function inline(line: string): Run[] {
     if (content) runs.push({ text: content, marks: [...marks] })
     content = ''
   }
-  tokens.forEach((token, i) => {
+  pieces.forEach((token, i) => {
     const format = paired.get(i)
     if (!format) {
       content += i % 2 && token.startsWith('\\') ? token.slice(1) : token
@@ -64,8 +86,8 @@ export function plain(source: string) {
 
 export function markdown(runs: Run[]) {
   return runs.map(({ text, marks }) => {
-    const start = marks.map(mark => markers[mark]).join('')
-    const end = marks.map(mark => colors.includes(mark) ? '==' : markers[mark]).reverse().join('')
+    const start = marks.map(mark => delimiters.get(mark)!.start).join('')
+    const end = marks.map(mark => delimiters.get(mark)!.end).reverse().join('')
     return start + text.replace(/[\\*_+~`=\[]/g, '\\$&') + end
   }).join('')
 }

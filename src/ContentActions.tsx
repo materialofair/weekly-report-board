@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, Copy, ImagePlus, Plus, Trash2, Undo2, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Copy, ImagePlus, Plus, Table2, Trash2, Undo2, X } from 'lucide-react'
 import { Modal } from './Media'
 import { changeRows, undoRows, type Operation, type Row, type RowChange } from './contentList'
 import type { Block, Entry } from './model'
@@ -8,14 +8,15 @@ type Label = '段落' | '事项' | '子标题'
 type Actions = {
   label: Label, item: Block | Entry, index: number, size: number,
   insert: (index: number) => void, insertImage?: (index: number, origin: HTMLButtonElement | null) => void,
+  insertTable?: (index: number) => void,
   move: (index: number) => void, duplicate: () => void, remove: () => void
 }
 
-function RowActions({ label, item, index, size, insert, insertImage, move, duplicate, remove }: Actions) {
+function RowActions({ label, item, index, size, insert, insertImage, insertTable, move, duplicate, remove }: Actions) {
   const [dialog, setDialog] = useState<'options' | 'confirm'>()
   const trigger = useRef<HTMLButtonElement>(null)
   const name = label + '操作'
-  const title = 'title' in item ? item.title : item.type === 'image' ? item.caption || '配图' : item.text
+  const title = 'title' in item ? item.title : 'text' in item ? item.text : item.caption || (item.type === 'table' ? '表格' : '配图')
   const nested = 'children' in item && !!item.children?.length
   function close() {
     setDialog(undefined)
@@ -39,7 +40,7 @@ function RowActions({ label, item, index, size, insert, insertImage, move, dupli
       <h2>{dialog === 'confirm' ? '删除此' + label + '？' : name}</h2>
       <p className="row-summary">第 {index + 1} {label === '段落' ? '段' : '项'} · {title || '尚未填写'}</p>
       {dialog === 'confirm' ? <>
-        <p>{nested ? '所有下级子标题和图文也会一起删除。' : '其中的文字和图片将一并删除。'}</p>
+        <p>{nested ? '所有下级子标题和内容也会一起删除。' : '其中的文字、图片和表格将一并删除。'}</p>
         <div className="row-options">
           <button autoFocus onClick={close}>取消</button>
           <button className="danger" onClick={() => run(remove)}>确认删除</button>
@@ -51,6 +52,9 @@ function RowActions({ label, item, index, size, insert, insertImage, move, dupli
           </button>)}
           {insertImage && [index, index + 1].map(at => <button key={'image' + at} onClick={() => run(() => insertImage(at, trigger.current))}>
             <ImagePlus />{at === index ? '上方' : '下方'}插入图片
+          </button>)}
+          {insertTable && [index, index + 1].map(at => <button key={'table' + at} onClick={() => run(() => insertTable(at))}>
+            <Table2 />{at === index ? '上方' : '下方'}插入表格
           </button>)}
           <div className="compact-moves">{moves}</div>
           <button onClick={() => run(duplicate)}><Copy />复制{label}</button>
@@ -82,7 +86,7 @@ function focusRow(id: string, control = false) {
 
 const verbs = { insert: '已插入', copy: '已复制', move: '已移动', remove: '已删除' }
 export function useOrdered<T extends Entry | Block>(items: T[], change: (values: T[]) => void,
-  label: Label, blank: () => T, insertImage?: Actions['insertImage']) {
+  label: Label, blank: () => T, insertImage?: Actions['insertImage'], newTable?: () => T) {
   const id = useId()
   const [owner, setOwner] = useContext(History)!
   const [last, setLast] = useState<RowChange<T>>()
@@ -122,7 +126,7 @@ export function useOrdered<T extends Entry | Block>(items: T[], change: (values:
       {rows.map(({ value, key }, index) => <div id={id + '-' + key} key={key}
         className={'ordered ' + (label === '段落' ? 'ordered-block' : 'ordered-entry')}>
         {children(value, index, next => update(index, next), <RowActions {...{ label, index, insert, insertImage }}
-          item={value} size={rows.length}
+          item={value} size={rows.length} insertTable={newTable && (at => insert(at, newTable()))}
           move={to => perform({ type: 'move', index, to })}
           duplicate={() => perform({ type: 'copy', index, key: ++counter.current })}
           remove={() => perform({ type: 'remove', index })} />)}

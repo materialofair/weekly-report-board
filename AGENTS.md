@@ -11,15 +11,16 @@
 | 三栏正文、图集与移动端 | [src/Board.tsx](./src/Board.tsx)、[src/Media.tsx](./src/Media.tsx)、[src/style.css](./src/style.css) |
 | 本期目录和往期周报的独立收起与展开 | [src/SidebarPanel.tsx](./src/SidebarPanel.tsx)、[src/Board.tsx](./src/Board.tsx)、[src/style.css](./src/style.css) |
 | 编辑模式、图文和本机草稿 | [src/Editor.tsx](./src/Editor.tsx)、[src/RichEditor.tsx](./src/RichEditor.tsx)、[src/drafts.ts](./src/drafts.ts)、[src/editor.css](./src/editor.css) |
+| 表格协议、表格编辑、阅读／打印 | [src/table.ts](./src/table.ts)、[src/TableEditor.tsx](./src/TableEditor.tsx)、[src/ReportTable.tsx](./src/ReportTable.tsx)、[src/table.css](./src/table.css) |
 | 行内 Markdown 与安全渲染 | [src/inline.ts](./src/inline.ts)、[src/Formatted.tsx](./src/Formatted.tsx) |
 | 单期 JSON、HTML 与 A4 打印 | [src/Paper.tsx](./src/Paper.tsx)、[src/paper.css](./src/paper.css) |
 | 全量离线看板与图片解析 | [scripts/offline.mjs](./scripts/offline.mjs)、[src/assets.ts](./src/assets.ts) |
 
 ## 保持的行为
 
-- 面向部门负责人和董事长。正文固定按 Highlight、Lowlight、Need Help 展示多条有标题的图文，每条下可再分最多三级子标题。年度绩效放在最后，支持有序图文、仅文字及旧版单张图片地址。屏幕、打印和独立 HTML 使用相同内容顺序。
+- 面向部门负责人和董事长。正文固定按 Highlight、Lowlight、Need Help 展示多条有标题的图文，每条下可再分最多三级子标题。年度绩效放在最后；它和正文都支持有序文字、图片及表格，旧版年度绩效单张图片地址仍有效。屏幕、打印和独立 HTML 使用相同内容顺序。
 - 一周从周一到周日，最多一份报告。今日按本机日期精确匹配。本周按周匹配。首页可回退到历史记录，保留原日期和示例标识。
-- 数据入口统一使用 `parseReports`。普通文字、标题与图注按纯文本渲染；仅 `markdown` 段落启用行内格式白名单，禁止直接渲染原始 HTML。保留相对图片路径、HTTP(S) 地址校验，以及子目录部署能力。
+- 数据入口统一使用 `parseReports`。普通文字、标题与图注按纯文本渲染；仅 `markdown` 段落启用行内格式白名单，禁止直接渲染原始 HTML。颜色、字体、字号只使用可验证的预设；表格与标题的表现应在独立 HTML 和打印中保持。保留相对图片路径、HTTP(S) 地址校验，以及子目录部署能力。
 - 公开原稿不可由编辑器删除或改写。新建、复制、调整日期、删除与恢复只影响当前浏览器保存的本机周报或草稿，不能覆盖其他周次。导入文件的预览和修改仅在当前页面保留，不读写本机草稿。草稿恢复时也要校验图片地址；只有未完成的草稿允许空标题或空段落，导出前必须严格校验。
 - 内容操作要保留未修改条目、图文顺序与三级子项限制。新增或复制后保持焦点可达；撤销结构编辑时不回滚其他正文修改。
 - 独立 HTML 仅包含选中报告及其内嵌图片，不能附带应用脚本、其他期次或完整 JSON。单期 JSON 保留图片地址，不内嵌图片。全量离线看板会嵌入全部历史和本地图片。

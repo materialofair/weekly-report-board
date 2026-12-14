@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { inline, type Run } from './inline'
+import { colors, inline, type Run } from './inline'
 
 function Styled({ run }: { run: Run }) {
   return run.marks.reduceRight<ReactNode>((text, mark) => {
@@ -9,7 +9,9 @@ function Styled({ run }: { run: Run }) {
       case 'underline': return <u>{text}</u>
       case 'strike': return <s>{text}</s>
       case 'code': return <code>{text}</code>
-      default: return <mark className={'ink-' + mark}>{text}</mark>
+      default: return colors.includes(mark)
+        ? <mark className={'ink-' + mark}>{text}</mark>
+        : <span className={mark}>{text}</span>
     }
   }, run.text)
 }

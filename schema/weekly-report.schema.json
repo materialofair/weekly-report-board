@@ -22,6 +22,18 @@
       "properties": {
         "id": { "$ref": "#/$defs/nonempty", "description": "省略时取报送日期，同一批次不可重复。" },
         "title": { "$ref": "#/$defs/nonempty", "description": "纯文本标题。" },
+        "titleColor": { "$ref": "#/$defs/ink" },
+        "sectionColors": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "可分别设置各栏目标题字色；未指定时保留默认样式。",
+          "properties": {
+            "highlight": { "$ref": "#/$defs/ink" },
+            "lowlight": { "$ref": "#/$defs/ink" },
+            "needhelp": { "$ref": "#/$defs/ink" },
+            "annual": { "$ref": "#/$defs/ink" }
+          }
+        },
         "date": {
           "type": "string",
           "format": "date",
@@ -37,6 +49,11 @@
         "annualPerformance": { "$ref": "#/$defs/annual" }
       }
     },
+    "ink": {
+      "type": "string",
+      "enum": ["red", "orange", "green", "blue", "purple", "gray"],
+      "description": "标题字色；省略时保留默认样式。"
+    },
     "nonempty": { "type": "string", "pattern": "\\S" },
     "imagePath": {
       "type": "string",
@@ -45,11 +62,66 @@
       "examples": ["./images/delivery.svg", "https://example.org/photo.png"]
     },
     "images": { "type": "array", "items": { "$ref": "#/$defs/imagePath" } },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "rows"],
+      "properties": {
+        "type": { "const": "table" },
+        "header": { "type": "boolean", "default": true, "description": "首行是否为列标题，计入总行数。" },
+        "caption": { "type": "string", "description": "纯文本表格标题。" },
+        "rows": {
+          "description": "1 至 100 行，每行 1 至 12 列，列数必须相等。允许单元格留空，但整表至少有一格非空。仅 markdown 单元格启用与正文相同的行内格式。",
+          "type": "array", "minItems": 1, "maxItems": 100,
+          "items": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "type": "string" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["type", "text"],
+                  "properties": {
+                    "type": { "enum": ["text", "markdown"] },
+                    "text": { "type": "string" }
+                  }
+                }
+              ]
+            }
+          },
+          "contains": {
+            "type": "array",
+            "contains": {
+              "anyOf": [
+                { "$ref": "#/$defs/nonempty" },
+                { "type": "object", "properties": { "text": { "$ref": "#/$defs/nonempty" } } }
+              ]
+            }
+          },
+          "anyOf": [
+            { "items": { "type": "array", "minItems": 1, "maxItems": 1 } },
+            { "items": { "type": "array", "minItems": 2, "maxItems": 2 } },
+            { "items": { "type": "array", "minItems": 3, "maxItems": 3 } },
+            { "items": { "type": "array", "minItems": 4, "maxItems": 4 } },
+            { "items": { "type": "array", "minItems": 5, "maxItems": 5 } },
+            { "items": { "type": "array", "minItems": 6, "maxItems": 6 } },
+            { "items": { "type": "array", "minItems": 7, "maxItems": 7 } },
+            { "items": { "type": "array", "minItems": 8, "maxItems": 8 } },
+            { "items": { "type": "array", "minItems": 9, "maxItems": 9 } },
+            { "items": { "type": "array", "minItems": 10, "maxItems": 10 } },
+            { "items": { "type": "array", "minItems": 11, "maxItems": 11 } },
+            { "items": { "type": "array", "minItems": 12, "maxItems": 12 } }
+          ]
+        }
+      }
+    },
     "content": {
       "type": "array",
       "description": "按阅读顺序排列。裸字符串和 text 节点始终按字面显示，只有 markdown 节点启用行内样式。",
       "items": {
         "oneOf": [
+          { "$ref": "#/$defs/table" },
           { "$ref": "#/$defs/nonempty" },
           {
             "type": "object",
@@ -68,7 +140,7 @@
               "type": { "const": "markdown" },
               "text": {
                 "$ref": "#/$defs/nonempty",
-                "description": "逐行解析，不执行 HTML，不生成链接或远程图片。支持 **加粗**、_斜体_、++下划线++、~~删除线~~、反引号代码、==黄色==、==[blue]蓝色==、==[green]绿色==、==[pink]粉色==。",
+                "description": "逐行解析，不执行 HTML，不生成链接或远程图片。支持 **加粗**、_斜体_、++下划线++、~~删除线~~、反引号代码、==黄色==、==[blue]蓝色==、==[green]绿色==、==[pink]粉色==。字色 [color=red]重点[/color]（取值同 ink）、字体 [font=serif]宋体[/font]（sans、serif、kai、mono）、字号 [size=large]大号[/size]（small、large）可叠加。",
                 "examples": ["**已复核**，++口径不变++，完成率 ==[green]98%==。"]
               }
             }
@@ -111,6 +183,7 @@
       "required": ["title"],
       "properties": {
         "title": { "$ref": "#/$defs/nonempty", "description": "纯文本标题。" },
+        "titleColor": { "$ref": "#/$defs/ink" },
         "children": { "type": "array" },
         "content": true, "text": true, "images": true
       },

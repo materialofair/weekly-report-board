@@ -54,10 +54,21 @@ nav a:hover, nav a.active { color: var(--brand) }
 nav a.active { font-weight: 650 }
 nav a.active::after { content:""; position:absolute; inset: auto 0 -1px; height: 3px; background: var(--brand); border-radius: 2px }
 .actions { margin-left:auto; gap: 12px }
-.actions .outline span { margin-left: -4px }
+.actions .json-label { margin-left: -4px }
 .actions .primary svg, .actions .outline svg { height:16px; width:16px; stroke-width:2 }
 .actions .search-link { margin-right: 5px; color: var(--body) }
 main { padding: 24px 0 52px }
+.save-notice {
+  position:fixed; z-index:5; display:flex; gap:9px; align-items:center; padding:9px 10px 9px 14px;
+  bottom:calc(18px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content;
+  max-width:min(94vw,410px); background:white; border:1px solid var(--line); border-radius:9px;
+  box-shadow:0 3px 18px #14234624; color:var(--body); line-height:1.6; font-size:14px
+}
+.app:has(.content-undo) .save-notice { bottom:calc(74px + env(safe-area-inset-bottom)) }
+.save-notice > svg { color:#008560 }
+.save-notice[role=alert] > svg { color:#b2372a }
+.save-notice button { flex:none; color:var(--muted); border-radius:5px; width:28px; height:28px }
+.save-notice button:hover { background:var(--faint) }
 .heading {
   min-height: 148px; padding: 26px 36px; color: white; position: relative; overflow: hidden;
   background: radial-gradient(ellipse 38% 164% at 60% 118%, oklch(50% .167 261), transparent),
@@ -86,7 +97,7 @@ h1 { font-size:31px; letter-spacing:.02em; line-height:1.36; font-weight:680 }
 .period-text { grid-column: 1/-1; text-align:right; font-size:14px; color:oklch(92% .032 255); font-variant-numeric:tabular-nums; letter-spacing:.04em }
 
 .board { margin-top:var(--gap); display:grid; grid-template-columns:minmax(0,1fr) minmax(288px,25%); gap:var(--gap); align-items:start }
-.chapters, aside { display:grid; gap:var(--gap); min-width:0 }
+.chapters, aside, .side-panels { display:grid; gap:var(--gap); min-width:0 }
 .highlight { --accent:oklch(50% .119 166); --soft:oklch(95.6% .04 165) }
 .lowlight { --accent:oklch(55% .173 27); --soft:oklch(96% .027 32) }
 .needhelp { --accent:oklch(54% .137 59); --soft:oklch(96% .048 79) }
@@ -122,6 +133,26 @@ h1 { font-size:31px; letter-spacing:.02em; line-height:1.36; font-weight:680 }
 
 aside { position:sticky; top:calc(var(--top) + 16px) }
 aside .surface { padding:10px 19px }
+.rail-toggle { display:none }
+@media (width > 900px) {
+  .rail-toggle {
+    position:absolute; right:15px; top:16px; z-index:1;
+    display:flex; gap:5px; padding:8px; border-radius:7px;
+    color:var(--deep); font-size:13px; font-weight:550; white-space:nowrap
+  }
+  .rail-toggle svg { width:17px; height:17px }
+  .rail-toggle:hover { color:var(--brand); background:var(--tint) }
+  .directory .panel-heading { padding-right:92px }
+  .board:has(> .rail-closed) { grid-template-columns:minmax(0,1fr) 0; column-gap:0 }
+  aside.rail-closed { overflow:visible; height:108px }
+  .rail-closed .side-panels { display:none }
+  .rail-closed .rail-toggle {
+    inset:0 auto auto 0; flex-direction:column; width:min(2.8vw,36px); gap:8px; padding:12px 0;
+    border:1px solid #c6d4ed; border-left:none; border-radius:0 9px 9px 0; background:white
+  }
+  .rail-closed .rail-toggle span { writing-mode:vertical-rl; letter-spacing:.12em }
+  .rail-closed .rail-toggle:hover { background:var(--tint); border-color:var(--brand) }
+}
 .panel-heading { display:flex; align-items:center; gap:8px }
 .panel-heading h2 { flex:1; font-size:17px; font-weight:650 }
 .panel-toggle { width:100%; height:44px; gap:9px; padding:0 5px; justify-content:flex-start; border-radius:7px }
@@ -242,7 +273,7 @@ pre { background: var(--faint); font-size: 13px; padding: 14px; margin-top: 10px
   nav { gap:20px }
   nav a { font-size:14px }
   .actions { gap:8px }
-  .actions .outline span { display:none }
+  .actions .json-label { display:none }
   .actions .search-link { margin:0 }
   .primary, .outline { padding-inline:12px }
   main { padding-top:17px }
@@ -257,7 +288,7 @@ pre { background: var(--faint); font-size: 13px; padding: 14px; margin-top: 10px
   .picker label, .return { padding-inline:8px; font-size:13px }
   .board { display:flex; flex-direction:column; align-items:stretch; gap:0; margin-top:8px }
   .chapters { display:contents }
-  aside { display:contents }
+  aside, .side-panels { display:contents }
   .chapter { margin-bottom:var(--gap); scroll-margin-top:var(--anchor) }
   .directory.surface { order:-1; position:sticky; top:var(--top); z-index:3; display:flex; width:100%; padding:8px 0; border:0; background:oklch(96.9% .009 257); border-radius:0; gap:5px }
   .directory .panel-heading:has([aria-expanded=false]) { flex:1 }
@@ -278,7 +309,7 @@ pre { background: var(--faint); font-size: 13px; padding: 14px; margin-top: 10px
   .wrap { width:calc(100% - 28px) }
   .header-inner { flex-wrap:wrap; height:auto }
   .actions { height:56px; gap:6px }
-  .brand { gap:6px; margin-right:0 }
+  .header-inner .brand { gap:6px; margin-right:0 }
   .primary,.outline { height:34px; font-size:13px; gap:6px; padding-inline:9px }
   nav { order:3; width:100%; height:41px; justify-content:center; gap:55px }
   nav a { gap:7px }
@@ -363,4 +394,16 @@ pre { background: var(--faint); font-size: 13px; padding: 14px; margin-top: 10px
 }
 @media (prefers-reduced-motion:reduce) {
   *, *::after, *::before { animation:none !important; transition:none !important; scroll-behavior:auto !important }
+}
+
+/* Keep Save labelled even where the import and export tools become icons. */
+@media (max-width:1120px) {
+  .actions:has(.save-report) { gap:6px }
+  .actions:has(.save-report) .json-label { display:none }
+  .actions:has(.save-report) .primary, .actions:has(.save-report) .outline { padding-inline:10px }
+}
+@media (736px <= width <= 940px), (max-width:449px) {
+  .actions:has(.save-report) .outline { width:34px; padding:0 }
+  .actions:has(.save-report) .outline span { display:none }
+  .actions:has(.save-report) .outline svg { display:block }
 }

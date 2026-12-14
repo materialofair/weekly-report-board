@@ -18,6 +18,8 @@
 .draft-bar [role=alert], .image-form [role=alert] { color:#ae3224; width:100% }
 .report-info, .heading-title h1 { min-width:0 }
 .heading-title h1 input, .meta label input { border-radius:6px; border:1px solid #ffffff50; background:#ffffff14; padding:3px 8px; width:min(100%, 17em); color:white }
+.heading-title h1 input { color:inherit }
+.heading-title:has(.ink-picker) h1 { flex:1 1 10em; max-width:17em }
 .meta label { display:flex; align-items:center; gap:6px; margin-left:14px }
 .meta label input { width:9em }
 .edit-title { gap:10px; font-size:17px; font-weight:650 }
@@ -49,6 +51,24 @@
 .format-tools { background:var(--faint); padding:4px; color:var(--body); border-bottom:1px solid var(--line); gap:2px; flex-wrap:wrap }
 .format-tools button[aria-pressed=true] { background:white; box-shadow:inset 0 0 0 1px #9bb5f4 }
 .format-tools .source-mode { width:auto; padding-inline:8px; margin-left:auto; color:var(--deep); font-size:13px }
+.ink-picker, .style-picker {
+  position:relative; display:inline-flex; align-items:center; justify-content:center;
+  flex:none; gap:3px; height:30px; border-radius:5px; padding-inline:6px;
+  font-size:13px; font-weight:500; color:var(--body); cursor:pointer; background:var(--faint)
+}
+.ink-picker b { font:600 16px/1 Arial, sans-serif; padding-inline:1px; border-bottom:3px solid }
+.ink-picker svg { width:13px; height:13px }
+.ink-picker select { position:absolute; inset:0; width:100%; height:100%; opacity:0; color:var(--ink); background:white }
+.ink-picker:focus-within { outline:2px solid var(--brand) }
+.ink-picker:hover, .style-picker:hover { background:var(--tint) }
+.heading-title .ink-picker { height:36px; background:#ffffff14; color:white; border:1px solid #ffffff50 }
+.heading-title .ink-picker:focus-within { outline-color:white }
+.heading-title :is(h1,b).color-red { color:#ffbdbd }
+.heading-title :is(h1,b).color-orange { color:#ffd091 }
+.heading-title :is(h1,b).color-green { color:#9cf1c9 }
+.heading-title :is(h1,b).color-blue { color:#acd6ff }
+.heading-title :is(h1,b).color-purple { color:#dec3ff }
+.heading-title :is(h1,b).color-gray { color:#d0d6df }
 .tool-divider { height:18px; border-left:1px solid var(--line); margin-inline:5px }
 .swatch { display:block; width:16px; height:16px; border:1px solid #15234821; border-radius:4px }
 .editor textarea { display:block; box-sizing:border-box; border:none; width:100%; min-height:86px; font:14px/1.7 ui-monospace, monospace; padding:10px 13px; color:var(--body); resize:vertical; outline:none }
@@ -79,14 +99,22 @@
   .order-tools { align-self:flex-end; flex-shrink:0 }
   .edit-title .order-tools button { width:26px; height:34px }
   .format-tools { gap:0 }
+  .ink-picker, .style-picker { height:32px; padding-inline:4px }
+  .chapter h2:has(.ink-picker) { gap:6px }
+  .chapter h2:has(.ink-picker) .count { white-space:nowrap }
   .format-tools button { width:28px; height:32px }
   .tool-divider { display:none }
   .editor .ProseMirror { padding:8px 10px; font-size:16px }
+}
+@media(max-width:460px) {
+  .edit-title { display:grid; grid-template-columns:minmax(0,1fr) auto auto }
+  .edit-title input { grid-column:1/-1; grid-row:2; width:100% }
 }
 @media(max-width:380px) {
   nav:has(.mode-switch) a { gap:4px; font-size:13px }
   .mode-switch button { padding-inline:8px }
   .add-tools button { font-size:12px }
+  .chapter h2:has(.ink-picker) small { display:none }
 }
 
 /* Row actions stay separate from the rich-text formatting toolbar. */

@@ -1,6 +1,8 @@
 import { useLayoutEffect, useState } from 'react'
 import { ArrowRight, FileJson, FileText, Printer } from 'lucide-react'
 import { validationMessage } from './drafts'
+import { inkClass } from './ColorPicker'
+import { downloadReportJSON } from './saveReport'
 import { Modal } from './Media'
 import { EntryBody, sections } from './Board'
 import { annualBlocks, type Report } from './model'
@@ -12,7 +14,7 @@ export function Paper({ report: r }: { report: Report }) {
     <style>{paperStyle}</style>
     <article className="paper" aria-label="本期报送件">
       <header><b>呈报董事长{r.sample && '　·　示例数据，非正式报送'}</b><span>{issue(r.date)}</span></header>
-      <h1>{r.title}</h1>
+      <h1 className={inkClass(r.titleColor)}>{r.title}</h1>
       <div className="details">
         {r.department && <span>部门　{r.department}</span>}
         {r.author && <span>汇报人　{r.author}</span>}
@@ -20,14 +22,14 @@ export function Paper({ report: r }: { report: Report }) {
         <span>报送　{full(r.date)}</span>
       </div>
       {sections.map(({ name, label, key }) => <section key={key} className={'paper-' + key}>
-        <h2>{name}　<small>{label}</small></h2>
+        <h2 className={inkClass(r.sectionColors?.[key])}>{name}　<small>{label}</small></h2>
         {r[key].map((entry, i) => <div className="paper-entry" key={i}>
-          <h3>{i + 1}.　{entry.title}</h3>
+          <h3 className={inkClass(entry.titleColor)}>{i + 1}.　{entry.title}</h3>
           <EntryBody entry={entry} number={String(i + 1)} />
         </div>)}
         {!r[key].length && <p>本周无此类事项</p>}
       </section>)}
-      <section className="paper-annual"><h2>年度绩效完成情况</h2>
+      <section className="paper-annual"><h2 className={inkClass(r.sectionColors?.annual)}>年度绩效完成情况</h2>
         <EntryBody entry={{ title: '年度绩效完成情况', content: annualBlocks(r) }} />
       </section>
     </article>
@@ -68,7 +70,7 @@ async function saveStandalone(report: Report, article: HTMLElement, signal: Abor
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
 
-export function ExportDialog({ report, close }: { report: Report, close: () => void }) {
+export function ExportDialog({ report, close, downloaded }: { report: Report, close: () => void, downloaded: () => void }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [controller] = useState(() => new AbortController())
@@ -79,13 +81,11 @@ export function ExportDialog({ report, close }: { report: Report, close: () => v
     <button onClick={close}>返回周报</button>
   </Modal>
   function downloadJSON() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = report.title + '-' + report.date + (report.sample ? '-示例' : '') + '.json'
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 10000)
-    close()
+    try {
+      downloadReportJSON(report)
+      downloaded()
+      close()
+    } catch { setError('无法下载本期 JSON，请检查浏览器的下载权限。') }
   }
   async function prepare(print: boolean) {
     const original = document.querySelector<HTMLElement>('article.paper')!

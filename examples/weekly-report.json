@@ -9,6 +9,15 @@
       "title": "本周出货 1,248 万颗，超计划 4%",
       "content": [
         { "type": "text", "text": "两台备用终测设备转入日班，本周比计划多交付 48 万颗，准时交付率从 98.1% 升至 98.6%。" },
+        {
+          "type": "table",
+          "caption": "本周交付对照（示例）",
+          "header": true,
+          "rows": [
+            ["指标", "计划", "实际", "差额"],
+            ["出货量（万颗）", "1,200", "1,248", { "type": "markdown", "text": "==[green]**+48**==" }]
+          ]
+        },
         { "type": "image", "url": "./images/delivery.svg", "caption": "近六周出货量与计划对比" },
         { "type": "image", "url": "./images/line.webp", "caption": "终测产线（示意图）" }
       ]

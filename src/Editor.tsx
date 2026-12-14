@@ -1,9 +1,12 @@
 import { useState, type ReactNode } from 'react'
-import { ImagePlus, ListTree, Plus, Type } from 'lucide-react'
+import { ImagePlus, ListTree, Plus, Table2, Type } from 'lucide-react'
 import { imagePath, maxChildDepth, type Block, type Entry } from './model'
+import { TableEditor } from './TableEditor'
+import { blankTable } from './table'
 import { RichEditor } from './RichEditor'
 import { useOrdered } from './ContentActions'
 import { Modal, Picture } from './Media'
+import { ColorPicker, inkClass } from './ColorPicker'
 
 type ImageBlock = Extract<Block, { type: 'image' }>
 type Change<T> = (next: T) => void
@@ -42,7 +45,7 @@ export function EditBlocks({ content, change, extra }: {
     setPicture(undefined)
     requestAnimationFrame(() => picture?.origin?.focus({ preventScroll: true }))
   }
-  const list = useOrdered(content, change, '段落', newText, addPicture)
+  const list = useOrdered(content, change, '段落', newText, addPicture, blankTable)
   return <div className="block-list">
     {list.render((block, i, update, tools) => <>
       {block.type === 'image'
@@ -50,12 +53,14 @@ export function EditBlocks({ content, change, extra }: {
           <Picture src={block.url} alt={block.caption || '配图'} />
           <span>{block.caption || '配图'} · 编辑图片</span>
         </button>
+        : block.type === 'table' ? <TableEditor table={block} change={update} />
         : <RichEditor block={block} change={update} />}
       {tools}
     </>)}
     <div className="add-tools">
       <button {...list.append}><Type />添加文字</button>
       <button onClick={e => addPicture(content.length, e.currentTarget)}><ImagePlus />添加图片</button>
+      <button onClick={() => list.insert(content.length, blankTable())}><Table2 />添加表格</button>
       {extra}
     </div>
     {picture && <ImageForm initial={picture.initial} close={closePicture} save={image => {
@@ -73,17 +78,19 @@ export function EditBlocks({ content, change, extra }: {
 function EntryFields({ entry, update, tools, id, path, depth }: {
   entry: Entry, update: Change<Entry>, tools: ReactNode, id: string, path: string, depth: number
 }) {
+  const label = (depth ? '子标题 ' : '事项标题 ') + path
   const setChildren = (children: Entry[]) => update({ ...entry, children: children.length ? children : undefined })
   const children = useOrdered(entry.children || [], setChildren, '子标题', newEntry)
   return <div className={depth ? 'subentry' : 'item'} id={id}>
     <div className="edit-title"><span>{depth ? path : path.padStart(2, '0')}</span>
-      <input aria-label={(depth ? '子标题 ' : '事项标题 ') + path} value={entry.title} required
+      <input className={inkClass(entry.titleColor)} aria-label={label} value={entry.title} required
         placeholder={depth ? '填写子标题' : '填写事项标题'} onChange={e => update({ ...entry, title: e.target.value })}
         onKeyDown={e => {
           if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
           const body = e.currentTarget.closest('.edit-title')?.nextElementSibling
-          body?.querySelector<HTMLElement>('[contenteditable], textarea, .edit-picture, .add-tools button')?.focus()
+          body?.querySelector<HTMLElement>('[contenteditable], textarea, .edit-picture, .table-settings input, .add-tools button')?.focus()
         }} />
+      <ColorPicker label={label + ' 颜色'} value={entry.titleColor} change={titleColor => update({ ...entry, titleColor })} />
       {tools}
     </div>
     <EditBlocks content={entry.content} change={content => update({ ...entry, content })}

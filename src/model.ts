@@ -1,13 +1,16 @@
-import { plain } from './inline.ts'
+import { inks, plain, type Ink } from './inline.ts'
+import { parseTable, type TableBlock, type TableCell } from './table.ts'
 
-export type Block = { type: 'text' | 'markdown', text: string } | { type: 'image', url: string, caption: string }
-export type Entry = { title: string, content: Block[], children?: Entry[] }
+export type Block = TableCell | TableBlock | { type: 'image', url: string, caption: string }
+export type Entry = { title: string, titleColor?: Ink, content: Block[], children?: Entry[] }
 export const maxChildDepth = 3
 export type SectionKey = 'highlight' | 'lowlight' | 'needhelp'
 export type Report = {
   id: string
   date: string
   title: string
+  titleColor?: Ink
+  sectionColors?: Partial<Record<SectionKey | 'annual', Ink>>
   department: string
   author: string
   sample: boolean
@@ -83,13 +86,14 @@ function parseBlock(value: unknown, label: string, draft: boolean): Block {
       if (draft && typeof value.text === 'string') return { type: value.type, text: value.text }
       return { type: value.type, text: textField(value.text, label + ' ' + value.type + '.text') }
     }
+    if (value.type === 'table') return parseTable(value, label, draft)
     if (value.type === 'image') return {
       type: 'image',
       url: imagePath(value.url, label + ' url'),
       caption: textField(value.caption, label + ' caption', true),
     }
   }
-  throw new Error(label + ' 需要普通字符串或 type 为 text、markdown、image 的对象。富文本请写成 {"type":"markdown","text":"**重点**"}。')
+  throw new Error(label + ' 需要普通字符串或 type 为 text、markdown、image、table 的对象。富文本请写成 {"type":"markdown","text":"**重点**"}。')
 }
 
 function blocks(entry: Record<string, unknown>, path: string, draft: boolean): Block[] {
@@ -110,18 +114,41 @@ function blocks(entry: Record<string, unknown>, path: string, draft: boolean): B
   return content
 }
 
+function ink(value: unknown, path: string): Ink {
+  const color = inks.find(key => key === value)
+  if (!color) throw new Error(path + ' 只能为 ' + inks.join('、'))
+  return color
+}
+
+function heading(row: Record<string, unknown>, path: string, draft: boolean) {
+  const title = textField(row.title, path + ' title', draft)
+  return row.titleColor === undefined ? { title } : { title, titleColor: ink(row.titleColor, path + ' titleColor') }
+}
+
+function sectionColors(value: unknown, path: string) {
+  if (!isRecord(value)) throw new Error(path + ' 需要对象')
+  const result: NonNullable<Report['sectionColors']> = {}
+  for (const [key, color] of Object.entries(value)) {
+    if (key !== 'highlight' && key !== 'lowlight' && key !== 'needhelp' && key !== 'annual') {
+      throw new Error(path + ' 中的栏目名无效')
+    }
+    result[key] = ink(color, path + '.' + key)
+  }
+  return result
+}
+
 function section(value: unknown, label: string, draft: boolean, depth = 0): Entry[] {
   if (!Array.isArray(value)) throw new Error(label + ' 需要数组，无内容时请填写 []')
   if (value.length && depth > maxChildDepth) throw new Error(label + ' 每条事项下最多允许三级子标题')
   return value.map((entry, i) => {
     const path = label + ' 第 ' + (i + 1) + ' 条'
     if (!isRecord(entry)) throw new Error(path + ' 需要对象')
-    const title = textField(entry.title, path + ' title', draft)
+    const title = heading(entry, path, draft)
     const content = blocks(entry, path, draft)
     const children = entry.children === undefined ? [] : section(entry.children, path + ' children', draft, depth + 1)
-    if (children.length) return { title, content, children }
-    if (!content.length && !draft) throw new Error(path + ' 至少需要一段文字或一张图片')
-    return { title, content }
+    if (children.length) return { ...title, content, children }
+    if (!content.length && !draft) throw new Error(path + ' 至少需要一段文字、一张图片或一张表格')
+    return { ...title, content }
   })
 }
 
@@ -130,7 +157,7 @@ function performance(value: unknown, path: string, draft: boolean): Report['annu
   const entry = Array.isArray(value) ? { content: value } : value
   if (!isRecord(entry)) throw new Error(path + ' 需要图片地址或图文内容')
   const content = blocks(entry, path, draft)
-  if (!content.length && !draft) throw new Error(path + ' 至少需要一段文字或一张图片')
+  if (!content.length && !draft) throw new Error(path + ' 至少需要一段文字、一张图片或一张表格')
   return { content }
 }
 
@@ -164,7 +191,8 @@ export function parseReports(value: unknown, { draft = false } = {}): Report[] {
 
     return {
       id, date, sample,
-      title: textField(row.title, label + ' title', draft),
+      ...heading(row, label, draft),
+      ...(row.sectionColors !== undefined && { sectionColors: sectionColors(row.sectionColors, label + ' sectionColors') }),
       department: textField(row.department, label + ' department', true),
       author: textField(row.author, label + ' author', true),
       highlight: section(row.highlight, label + ' highlight', draft),
@@ -181,8 +209,12 @@ export function searchReports(reports: Report[], query: string): Report[] {
   if (!needle) return reports
   const matches = (text: string) => text.toLowerCase().includes(needle)
   const keys: SectionKey[] = ['highlight', 'lowlight', 'needhelp']
-  const hasContent = (content: Block[]) => content.some(block => matches(block.type === 'image'
-    ? block.caption : block.type === 'markdown' ? plain(block.text) : block.text))
+  const hasText = (block: TableCell) => matches(block.type === 'markdown' ? plain(block.text) : block.text)
+  const hasContent = (content: Block[]) => content.some(block => {
+    if (block.type === 'image') return matches(block.caption)
+    if (block.type === 'table') return matches(block.caption) || block.rows.some(row => row.some(hasText))
+    return hasText(block)
+  })
   const hasEntry = (entry: Entry): boolean => matches(entry.title) || hasContent(entry.content) || !!entry.children?.some(hasEntry)
   return reports.filter(r => [r.date, r.title, r.department, r.author].some(matches) ||
     keys.some(key => r[key].length && (matches(key) || r[key].some(hasEntry))) ||

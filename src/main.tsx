@@ -4,10 +4,13 @@ import { BookOpen, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CloudOf
 import { localDay, parseReports, searchReports, weekNumber, weekStart, type Report } from './model'
 import { dataset, editDataset, validationMessage, type Dataset } from './drafts'
 import { ReportActions } from './ReportActions'
+import { SaveButton } from './SaveButton'
+import { previewChanged } from './saveReport'
 import { removeReport } from './lifecycle'
 import { assetUrl } from './assets'
 import { full, issue, keyOf, period, selection } from './weekly'
 import { Archive, Board } from './Board'
+import { ColorPicker, inkClass } from './ColorPicker'
 import { SidebarProvider } from './SidebarPanel'
 import { Lightbox, type Preview } from './Media'
 import { ImportDialog } from './Dialogs'
@@ -28,9 +31,12 @@ function Heading({ report, reports, today, edit }: {
       {Array.from({ length: 38 }, (_, i) => <path key={i} d={`M120 ${185+i*2} C515 ${188-i*3}, 568 ${-102+i*6}, 848 ${103+i*2.3} S1125 ${37-i*2}, 1260 ${-25-i*3}`}/>)}
     </svg>
     <div className="report-info">
-      <div className="heading-title"><h1>{edit
+      <div className="heading-title"><h1 className={inkClass(report.titleColor)}>{edit
         ? <input aria-label="周报标题" required value={report.title} onChange={e => edit({ ...report, title: e.target.value })} />
-        : report.title}</h1>{report.sample && <span className="sample">示例数据</span>}</div>
+        : report.title}</h1>
+        {edit && <ColorPicker label="周报标题颜色" value={report.titleColor} change={titleColor => edit({ ...report, titleColor })} />}
+        {report.sample && <span className="sample">示例数据</span>}
+      </div>
       <div className="meta">
         <span>呈报 <b>董事长</b></span>
         {edit ? <>
@@ -65,6 +71,8 @@ function App() {
   const [hash, setHash] = useState(location.hash)
   const [data, setData] = useState<Dataset>()
   const [file, setFile] = useState<Dataset>()
+  const [downloads, setDownloads] = useState(new Map<string, Report>())
+  const unsavedPreview = previewChanged(file, downloads)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
   const [popup, setPopup] = useState<Popup>(null)
@@ -80,6 +88,8 @@ function App() {
   const modified = !!original && original !== report
   const warning = report && source?.warnings.get(report.id)
   const invalid = report && (modified || local) ? validationMessage(report) : ''
+  const previewStatus = report && downloads.get(report.id) === report ? '已发起本期 JSON 下载，原文件未改动。' :
+    editing ? '临时编辑，点击「保存」下载本期 JSON，不会覆盖原文件。' : '临时修改未保存，离开前请导出本期 JSON。'
   function update(next?: Report) {
     if (!source || !report) return
     if (file) return setFile(editDataset(file, original!, next, true))
@@ -153,13 +163,23 @@ function App() {
   // If quota denial or a concurrent write prevented saving, protect the
   // in-memory text until the user has a chance to export it.
   useEffect(() => {
-    if (!data || !data.rows.some(row => data.warnings.has(row.id) && !data.originals.includes(row))) return
+    if (!unsavedPreview && !data?.rows.some(row => data.warnings.has(row.id) && !data.originals.includes(row))) return
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [data])
+  }, [data, unsavedPreview])
+
+  function downloaded() {
+    if (file && report) setDownloads(previous => new Map(previous).set(report.id, report))
+  }
+
+  function canLeavePreview() {
+    return !unsavedPreview || window.confirm('还有导入的周报未保存为 JSON。离开后将丢失这些修改，仍要继续吗？')
+  }
 
   function load(name: string, rows: Report[]) {
+    if (!canLeavePreview()) return close()
+    setDownloads(new Map())
     setEditing(false)
     setFile(dataset(rows, name))
     setQuery('')
@@ -182,8 +202,10 @@ function App() {
           </nav>
           <div className="actions">
             <button className="search-link" aria-label="搜索周报" title="搜索全部周报 (⌘ / Ctrl K)" onClick={() => { location.hash = '#history'; search.current?.focus() }}><Search /></button>
-            <button className="outline" aria-label="导入 JSON" onClick={() => setPopup('import')}><Upload />导入<span> JSON</span></button>
-            {report && <button className="primary" onClick={() => setPopup('export')}><Download />导出周报</button>}
+            <button className="outline" aria-label="导入 JSON" title="导入 JSON" onClick={() => setPopup('import')}><Upload /><span>导入</span><span className="json-label"> JSON</span></button>
+            {report && <button className={editing ? 'outline' : 'primary'} aria-label="导出周报" title="导出周报"
+              onClick={() => setPopup('export')}><Download /><span>导出周报</span></button>}
+            {editing && report && source && <SaveButton data={source} report={report} commit={setData} downloaded={downloaded} />}
           </div>
         </div>
       </header>
@@ -191,7 +213,11 @@ function App() {
         {data && !file && <ReportActions key={hash + ':' + report?.id} data={data}
           current={report} today={today} editing={editing} done={openWeek} />}
         {file && <div className="file-bar"><FileJson size={17} /><span>正在预览 {file.name} · 共 {reports.length} 期 · 刷新后恢复原数据</span>
-          <button onClick={() => { setFile(undefined); setEditing(false); setQuery(''); location.hash = '#board' }}>退出预览</button>
+          <button onClick={() => {
+            if (!canLeavePreview()) return
+            setDownloads(new Map())
+            setFile(undefined); setEditing(false); setQuery(''); location.hash = '#board'
+          }}>退出预览</button>
         </div>}
         {!file && error && !data ? <div className="surface empty" role="alert">
           <CloudOff /><h2>周报加载失败</h2><p>{error}</p><button className="primary" onClick={() => setRetry(retry + 1)}>重新加载</button>
@@ -213,7 +239,7 @@ function App() {
         </> : report ? <>
           <Heading {...{ report, reports, today, edit }} />
           {(editing || modified || local || warning) && <div className="draft-bar">
-            <span role="status">{warning || (file ? '临时编辑，刷新或退出前请下载本期 JSON。' :
+            <span role="status">{warning || (file ? previewStatus :
               local ? '本机周报 · 已自动保存在此浏览器，未上传' :
               modified ? '本机草稿 · 仅保存在此浏览器，未上传' : '修改将自动保存在此浏览器，不会上传或覆盖原稿。')}</span>
             {modified && <button onClick={() => {
@@ -232,7 +258,7 @@ function App() {
     </div>
     {report && <Paper key={report.date} report={report} />}
     {popup === 'import' && <ImportDialog {...{ close, load, today }} />}
-    {popup === 'export' && report && <ExportDialog key={'export-' + report.date} report={report} close={close} />}
+    {popup === 'export' && report && <ExportDialog key={'export-' + report.date} report={report} close={close} downloaded={downloaded} />}
     {popup && typeof popup === 'object' && <Lightbox preview={popup} close={close} />}
   </SidebarProvider>
 }
